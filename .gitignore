@@ -36,3 +36,4 @@ dist-ssr
 
 # The iOS app's backend URL for `bun run ios:build` (copy .env.ios.example)
 .env.ios
+/test-results-wk/

@@ -34,6 +34,20 @@ type Filter = "all" | "maybe" | "picked" | "longest"
 export type FixKind = "edit" | "split" | "merge" | "delete" | "confirm"
 
 /**
+ * What the score adds to the list (components/Score): content above and below a row
+ * (match start / end, games, missed points; only when every rally is listed in
+ * order), a control on the row (the score chip, "Warm-up", Start / End), dimmed rows
+ * outside the match, and no fix menu while the match's bounds are being changed.
+ */
+export type RowScoring = {
+  before?: (segment: Segment) => ReactNode
+  after?: (segment: Segment) => ReactNode
+  extra?: (segment: Segment) => ReactNode
+  dim?: (segment: Segment) => boolean
+  hideFixes?: boolean
+}
+
+/**
  * Highlights mode (the player's rally list): every rally of the match with a check to
  * put it in the reel or take it out. Tap a row to watch it; ⋮ fixes the rally itself
  * (everywhere, not just the reel). "Maybe" rallies (the detector was unsure) get a tag
@@ -57,6 +71,8 @@ export function HighlightsPanel({
   pickHint,
   onDismissHint,
   notice,
+  scoreCard,
+  scoring,
 }: {
   /** Every rally, numbered in match order (as in the player). */
   segments: Segment[]
@@ -79,6 +95,9 @@ export function HighlightsPanel({
   onDismissHint: () => void
   /** Above the list (e.g. the court-out-of-frame warning). */
   notice?: ReactNode
+  /** The score's next step (add it, confirm the match, points to check). */
+  scoreCard?: ReactNode
+  scoring?: RowScoring
 }) {
   const [filter, setFilter] = useState<Filter>("all")
   const longest = useMemo(
@@ -137,6 +156,8 @@ export function HighlightsPanel({
         ? "No rallies picked yet. Tap the circle next to a rally to add it."
         : "No rallies in this match yet. Add one with + Missed rally."
   const last = segments[segments.length - 1]
+  // Dividers and missed points only make sense with every rally, in match order
+  const inOrder = filter === "all"
 
   return (
     <section aria-label="Highlights" className="flex min-h-0 flex-1 flex-col">
@@ -209,19 +230,31 @@ export function HighlightsPanel({
       {notice}
 
       {rows.length === 0 ? (
-        <p className="flex-1 px-4 py-6 text-center text-[13px] text-muted-foreground">
-          {emptyText}
-        </p>
+        <div className="flex-1">
+          {scoreCard}
+          <p className="px-4 py-6 text-center text-[13px] text-muted-foreground">
+            {emptyText}
+          </p>
+        </div>
       ) : (
         <ul
           ref={listRef}
           aria-label="Rallies"
           className="relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-2 md:px-0"
         >
+          {/* The score's step scrolls with the list: on a phone it would leave
+              room for one row */}
+          {scoreCard && (
+            <li className="-mx-2 shrink-0 pt-0.5 md:mx-0">{scoreCard}</li>
+          )}
           {rows.map((segment) => (
             <li key={segment.rally.id} data-number={segment.number}>
+              {inOrder && scoring?.before?.(segment)}
               <RallyRow
                 segment={segment}
+                extra={scoring?.extra?.(segment)}
+                dim={scoring?.dim?.(segment) ?? false}
+                hideFixes={scoring?.hideFixes ?? false}
                 picked={isPicked(segment.rally)}
                 kept={keptOf(segment.rally)}
                 current={segment.number === currentNumber}
@@ -233,6 +266,7 @@ export function HighlightsPanel({
                 onJump={onJump}
                 onFix={onFix}
               />
+              {inOrder && scoring?.after?.(segment)}
             </li>
           ))}
         </ul>
@@ -264,6 +298,9 @@ export function HighlightsPanel({
 
 function RallyRow({
   segment,
+  extra,
+  dim,
+  hideFixes,
   picked,
   kept,
   current,
@@ -276,6 +313,11 @@ function RallyRow({
   onFix,
 }: {
   segment: Segment
+  /** The score's control on the row (chip, tag, Start / End): replaces the tags. */
+  extra: ReactNode
+  /** Outside the match: faded (its control stays as it is). */
+  dim: boolean
+  hideFixes: boolean
   picked: boolean
   kept: number | undefined
   current: boolean
@@ -297,6 +339,7 @@ function RallyRow({
         "flex flex-wrap items-center rounded-[14px]",
         // Current: pink outline AND a surface (pink is never the only difference)
         current && "bg-card ring-2 ring-highlight ring-inset",
+        dim && "[&>*:not([data-score-extra])]:opacity-50",
       )}
     >
       {/* A real checkbox (keyboard, screen readers), drawn as the round check */}
@@ -352,7 +395,7 @@ function RallyRow({
           </span>
         </span>
         {maybe && <MaybeTag />}
-        {current ? (
+        {extra ? null : current ? (
           <Tag className="bg-highlight/16 text-highlight-text-strong">
             Playing
           </Tag>
@@ -363,53 +406,19 @@ function RallyRow({
           )
         )}
       </button>
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            aria-label={`Fix rally ${number}`}
-            disabled={fixBusy}
-            className="flex h-[52px] w-10 shrink-0 items-center justify-center rounded-[14px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
-          >
-            <EllipsisVertical className="size-[18px]" strokeWidth={2.2} />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          className="w-[min(18rem,calc(100vw-2rem))] rounded-[14px] border-0 bg-card p-1.5 shadow-lg"
-        >
-          <FixItem
-            icon={<MoveHorizontal />}
-            onSelect={() => onFix("edit", segment)}
-          >
-            Fix start and end
-          </FixItem>
-          <FixItem
-            icon={<SquareSplitHorizontal />}
-            onSelect={() => onFix("split", segment)}
-          >
-            Split into two rallies
-          </FixItem>
-          <FixItem
-            icon={<Merge />}
-            disabled={isLast}
-            onSelect={() => onFix("merge", segment)}
-          >
-            Merge with next rally
-          </FixItem>
-          <FixItem
-            icon={<Trash2 />}
-            variant="destructive"
-            onSelect={() => onFix("delete", segment)}
-          >
-            Not a rally, delete it
-          </FixItem>
-          <p className="mx-3 mt-1 mb-1.5 text-[11px] leading-[1.35] text-muted-foreground">
-            Fixes change this rally's chapter and the rally list. Your reel's
-            clips stay as they are: change them in Edit mode.
-          </p>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {extra && (
+        <span data-score-extra="" className="flex shrink-0">
+          {extra}
+        </span>
+      )}
+      {!hideFixes && (
+        <FixMenu
+          segment={segment}
+          isLast={isLast}
+          fixBusy={fixBusy}
+          onFix={onFix}
+        />
+      )}
       {maybe && (
         // The question and its two answers, under the rally (they'd squeeze its name
         // on a phone). Both are rally fixes: undo puts the maybe back.
@@ -438,6 +447,70 @@ function RallyRow({
         </div>
       )}
     </div>
+  )
+}
+
+/** ⋮ on a row: fix the rally itself (its chapter, everywhere). */
+function FixMenu({
+  segment,
+  isLast,
+  fixBusy,
+  onFix,
+}: {
+  segment: Segment
+  isLast: boolean
+  fixBusy: boolean
+  onFix: (kind: FixKind, segment: Segment) => void
+}) {
+  const { number } = segment
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label={`Fix rally ${number}`}
+          disabled={fixBusy}
+          className="flex h-[52px] w-10 shrink-0 items-center justify-center rounded-[14px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+        >
+          <EllipsisVertical className="size-[18px]" strokeWidth={2.2} />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        className="w-[min(18rem,calc(100vw-2rem))] rounded-[14px] border-0 bg-card p-1.5 shadow-lg"
+      >
+        <FixItem
+          icon={<MoveHorizontal />}
+          onSelect={() => onFix("edit", segment)}
+        >
+          Fix start and end
+        </FixItem>
+        <FixItem
+          icon={<SquareSplitHorizontal />}
+          onSelect={() => onFix("split", segment)}
+        >
+          Split into two rallies
+        </FixItem>
+        <FixItem
+          icon={<Merge />}
+          disabled={isLast}
+          onSelect={() => onFix("merge", segment)}
+        >
+          Merge with next rally
+        </FixItem>
+        <FixItem
+          icon={<Trash2 />}
+          variant="destructive"
+          onSelect={() => onFix("delete", segment)}
+        >
+          Not a rally, delete it
+        </FixItem>
+        <p className="mx-3 mt-1 mb-1.5 text-[11px] leading-[1.35] text-muted-foreground">
+          Fixes change this rally's chapter and the rally list. Your reel's
+          clips stay as they are: change them in Edit mode.
+        </p>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 

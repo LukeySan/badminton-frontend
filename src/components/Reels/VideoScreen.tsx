@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import {
   ChevronLeft,
   EllipsisVertical,
@@ -58,6 +58,9 @@ import {
   useVideoPlayer,
 } from "@/components/Player/useVideoPlayer"
 import { VideoStage } from "@/components/Player/VideoStage"
+import { invalidateScore, scoreQueryOptions } from "@/components/Score/queries"
+import { boardAt, hasScore } from "@/components/Score/score"
+import { useMatchScore } from "@/components/Score/useMatchScore"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -87,11 +90,13 @@ import {
   canCutOverlay,
   cleanText,
   fitOverlaySpan,
+  hasScoreboard,
   isActive,
   MAX_OVERLAYS,
   newOverlayId,
+  newScoreOverlay,
   newTextOverlay,
-  type Overlay,
+  type TextOverlay,
 } from "./overlays"
 import {
   type FixRequest,
@@ -277,6 +282,9 @@ export function VideoScreen({
   }
 
   // Entering Edit (or the first clip arriving): the cursor and the video agree
+  // (Again once the video has loaded: opening Edit from the URL gets here before
+  // that, and a seek then is lost: the frame, and the scoreboard's numbers, would be
+  // from 0 s.)
   // biome-ignore lint/correctness/useExhaustiveDependencies: on entering only
   useEffect(() => {
     if (mode !== "edit" || clips.length === 0) return
@@ -289,7 +297,7 @@ export function VideoScreen({
       const first = clip ?? clips[0]
       seekClip(first.id, first.start)
     }
-  }, [mode, clips.length > 0])
+  }, [mode, clips.length > 0, player.loaded])
 
   // --- Preview playback --------------------------------------------------------------
   // Edit plays the reel: its clips in list order, slow-mo at half speed, stopping after
@@ -432,7 +440,7 @@ export function VideoScreen({
   // those back) and one typed into: a double-tapped one, or a new one (`draft`, not in
   // the edit list until it has text, so adding is one undo step).
   const [overlayId, setOverlayId] = useState<string | undefined>()
-  const [typing, setTyping] = useState<{ id: string; draft?: Overlay }>()
+  const [typing, setTyping] = useState<{ id: string; draft?: TextOverlay }>()
   const selectedOverlay =
     edit.overlays.find((o) => o.id === overlayId) ??
     (typing?.draft?.id === overlayId ? typing?.draft : undefined)
@@ -472,6 +480,8 @@ export function VideoScreen({
       exact: true,
     })
     void invalidateVideoLists(queryClient)
+    // The score is re-decoded with the new rallies (and kept maybes)
+    invalidateScore(queryClient, video.id)
   }
 
   /** One server call at a time. */
@@ -705,6 +715,22 @@ export function VideoScreen({
     // A bar tapped away from the playhead: go to it, so it shows on the video
     if (overlay && !isActive(overlay, reelTime)) seekReel(insideOf(overlay))
   }
+  // The scoreboard (scored matches): the whole reel, top-left; one per reel (cutting
+  // it makes parts). It shows the score at the SOURCE time under the playhead: what
+  // the video shows now, so reordered clips and replays show their own moment.
+  const scored = hasScore(video)
+  const score = useQuery(scoreQueryOptions(video.id, scored))
+  const onAddScoreboard = () => {
+    if (hasScoreboard(edit.overlays) || edit.overlays.length >= MAX_OVERLAYS)
+      return
+    const overlay = newScoreOverlay({
+      id: newOverlayId(edit.overlays),
+      length: reelSeconds,
+    })
+    dispatch({ type: "add-overlay", overlay })
+    setOverlayId(overlay.id)
+  }
+
   const onAddText = () => {
     if (edit.overlays.length >= MAX_OVERLAYS || clips.length === 0) return
     player.pause()
@@ -805,9 +831,23 @@ export function VideoScreen({
   const playTime = rallyTime(segments.filter((s) => !isMaybe(s.rally)))
   // Highlights only: in Edit the video shows the reel's clips, which are footage
   // (their edges can go anywhere), not rallies
-  const rallyBadge = mode === "highlights" && current && (
-    <RallyBadge number={current.number} total={segments.length} />
-  )
+  // Scoring (doubles): its cards and rows in Highlights, the live score, the board
+  const navigate = useNavigate()
+  const matchScore = useMatchScore({
+    video,
+    segments,
+    time,
+    onCheck: () =>
+      navigate({ to: "/videos/$id/check", params: { id: video.id } }),
+  })
+  const scoreboard = mode === "highlights" ? matchScore.board : null
+  // The scoreboard takes the rally badge's corner (it says what's happening too)
+  const rallyBadge =
+    mode === "highlights" &&
+    (scoreboard ||
+      (current && (
+        <RallyBadge number={current.number} total={segments.length} />
+      )))
   const inFullscreen = player.fullscreen.active
   // Skip breaks is the player's: in Edit the reel has no breaks to skip
   const pill = (className?: string) =>
@@ -855,12 +895,14 @@ export function VideoScreen({
                 clips: clips.length,
                 seconds: reelSeconds,
               }
-            : {
-                kind: "match",
-                rallyCount: sureRallies.length,
-                maybeCount,
-                playTime,
-              }
+            : matchScore.headline
+              ? { kind: "score", text: matchScore.headline }
+              : {
+                  kind: "match",
+                  rallyCount: sureRallies.length,
+                  maybeCount,
+                  playTime,
+                }
         }
         beforeReanalyze={autosave.flush}
         exporting={reelExports.active}
@@ -909,6 +951,10 @@ export function VideoScreen({
                   onGestureStart={player.pause}
                   onStartEdit={startTyping}
                   onFinishEdit={finishTyping}
+                  scoreboard={{
+                    names: score.data ?? video,
+                    board: score.data ? boardAt(score.data, time) : undefined,
+                  }}
                 />
               )}
             </>
@@ -1108,14 +1154,14 @@ export function VideoScreen({
         </div>
       )}
 
-      {/* Highlights | Edit */}
-      <div className="px-4 pt-0.5 pb-2.5 md:px-0">
+      {/* Highlights | Edit (+ the scoreboard switch of a scored match) */}
+      <div className="flex items-center gap-2 px-4 pt-0.5 pb-2.5 md:px-0">
         <ToggleGroup
           type="single"
           value={mode}
           onValueChange={(next) => next && onModeChange(next as EditorMode)}
           aria-label="Editor mode"
-          className="grid w-full grid-cols-2 rounded-[12px] bg-card p-[3px]"
+          className="grid min-w-0 flex-1 grid-cols-2 rounded-[12px] bg-card p-[3px]"
         >
           {(
             [
@@ -1136,6 +1182,7 @@ export function VideoScreen({
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
+        {mode === "highlights" && matchScore.toggle}
       </div>
 
       {/* Bottom half: the mode's tools */}
@@ -1160,6 +1207,8 @@ export function VideoScreen({
           onEditReel={() => onModeChange("edit")}
           pickHint={pickHint}
           onDismissHint={() => setPickHint(false)}
+          scoreCard={matchScore.card}
+          scoring={matchScore.rows}
           notice={
             <>
               {rallies.isError && (
@@ -1262,6 +1311,7 @@ export function VideoScreen({
         >
           {selectedOverlay ? (
             <OverlayTools
+              kind={selectedOverlay.type}
               canCut={!typing && canCutOverlay(selectedOverlay, reelTime)}
               onEditText={() =>
                 typing ? undefined : startTyping(selectedOverlay.id)
@@ -1280,6 +1330,14 @@ export function VideoScreen({
               name={`clip ${cursorIndex + 1}`}
               canCut={canCut(cursorClip, time)}
               canAddText={edit.overlays.length < MAX_OVERLAYS}
+              scoreboard={
+                !scored
+                  ? "hidden"
+                  : hasScoreboard(edit.overlays)
+                    ? "added"
+                    : "add"
+              }
+              onAddScoreboard={onAddScoreboard}
               onCut={onCut}
               onDelete={onDelete}
               onToggleSlowMo={() =>
@@ -1346,6 +1404,8 @@ export function VideoScreen({
 type Summary =
   | { kind: "match"; rallyCount: number; maybeCount: number; playTime: number }
   | { kind: "reel"; clips: number; seconds: number }
+  /** A scored match: the live score ("Game 2 · Britney & Mai 5, Ken & Joe 3"). */
+  | { kind: "score"; text: string }
 
 /**
  * Back to Home, the video's title, "68 rallies · 18:20 play · 5 to check" (Edit:
@@ -1394,7 +1454,11 @@ function ScreenHeader({
         {/* On a phone the summary gives way first: the save state (and its Retry)
             must stay visible */}
         <p className="flex min-w-0 text-xs text-muted-foreground tabular-nums md:text-[13px]">
-          {summary.kind === "reel" ? (
+          {summary.kind === "score" ? (
+            <span data-testid="live-score" className="truncate">
+              {summary.text}
+            </span>
+          ) : summary.kind === "reel" ? (
             <span data-testid="reel-summary" className="truncate">
               {summary.clips} {summary.clips === 1 ? "clip" : "clips"} ·{" "}
               {formatDuration(summary.seconds)}

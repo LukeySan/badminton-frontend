@@ -9,6 +9,8 @@ import {
   useState,
 } from "react"
 
+import { Scoreboard } from "@/components/Score/Scoreboard"
+import type { Board } from "@/components/Score/score"
 import { capturePointer, cn } from "@/lib/utils"
 import {
   BOX,
@@ -26,6 +28,8 @@ import {
   THAI,
 } from "./overlays"
 import type { ReelFormat } from "./reelEdit"
+
+type ScoreNames = { near_name?: string | null; far_name?: string | null }
 
 // Overlays on the video, in Edit: drawn exactly where the export draws them, and
 // edited with the fingers. One generic box (position, selection, move, resize) with
@@ -63,6 +67,11 @@ export type OverlayLayerProps = {
   onStartEdit: (id: string) => void
   /** Typing is over: the text, or null when cancelled (Escape). */
   onFinishEdit: (id: string, text: string | null) => void
+  /**
+   * What a scoreboard shows now: the match's score at the source time under the
+   * playhead (undefined board: the export draws none there, e.g. before the match).
+   */
+  scoreboard?: { names: ScoreNames; board: Board | undefined }
 }
 
 type Gesture =
@@ -101,6 +110,7 @@ export function OverlayLayer({
   onGestureStart,
   onStartEdit,
   onFinishEdit,
+  scoreboard,
 }: OverlayLayerProps) {
   const layerRef = useRef<HTMLDivElement>(null)
   const [frame, setFrame] = useState({ w: 0, h: 0 })
@@ -431,6 +441,7 @@ export function OverlayLayer({
             onResizeDown={(event) => onResizeDown(event, overlay.id)}
             onKeyDown={(event) => onBoxKey(event, overlay)}
             onFinishEdit={(text) => onFinishEdit(overlay.id, text)}
+            scoreboard={scoreboard}
           />
         ))}
     </div>
@@ -478,6 +489,7 @@ function OverlayBox({
   onResizeDown,
   onKeyDown,
   onFinishEdit,
+  scoreboard,
 }: {
   overlay: Overlay
   frame: { w: number; h: number }
@@ -492,11 +504,21 @@ function OverlayBox({
   onResizeDown: (event: ReactPointerEvent<HTMLElement>) => void
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void
   onFinishEdit: (text: string | null) => void
+  scoreboard: OverlayLayerProps["scoreboard"]
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLSpanElement>(null)
   const fontPx = overlay.size * frame.h
   const maxWidth = Math.max(0, frame.w - 2 * margin)
+  const score = overlay.type === "score"
+  const board = score ? scoreboard?.board : undefined
+  // What the box shows: measured again when it changes (the board's numbers, too)
+  const text =
+    overlay.type === "text"
+      ? overlay.text
+      : board
+        ? `${board.games.near}-${board.games.far} ${board.points.near}-${board.points.far}`
+        : ""
   const [typed, setTyped] = useState(0)
 
   // Size the box like the export, then place it (before it's painted)
@@ -519,7 +541,7 @@ function OverlayBox({
     const top = placeBox(overlay.y * frame.h, h, frame.h, margin)
     element.style.transform = `translate(${left}px, ${top}px)`
   }, [
-    overlay.text,
+    text,
     overlay.x,
     overlay.y,
     fontPx,
@@ -532,7 +554,7 @@ function OverlayBox({
     typed,
   ])
 
-  const label = overlay.type === "text" ? `Text: ${overlay.text}` : "Overlay"
+  const label = overlay.type === "text" ? `Text: ${text}` : "Scoreboard"
   return (
     // biome-ignore lint/a11y/useSemanticElements: it holds a text field while editing, which a <button> can't
     <div
@@ -551,9 +573,12 @@ function OverlayBox({
       onPointerDown={onPointerDown}
       onKeyDown={editing ? undefined : onKeyDown}
       className={cn(
-        // The export's box: ink at 75%, mint text, corners 0.5 em (caption_image.py)
-        "absolute top-0 left-0 rounded-[0.5em] bg-court-ink/75 text-center font-extrabold font-overlay text-court-foreground outline-none",
-        "[overflow-wrap:anywhere]",
+        "absolute top-0 left-0 font-extrabold font-overlay text-court-foreground outline-none",
+        score
+          ? // The scoreboard draws its own panel (scoreboard_image.py)
+            "rounded-[0.8333em]"
+          : // The export's box: ink at 75%, mint text, corners 0.5 em (caption_image.py)
+            "rounded-[0.5em] bg-court-ink/75 text-center [overflow-wrap:anywhere]",
         interactive
           ? "pointer-events-auto touch-none select-none focus-visible:ring-2 focus-visible:ring-ring"
           : "pointer-events-none",
@@ -563,9 +588,11 @@ function OverlayBox({
       // a text being typed into must be focusable at once)
       style={{
         fontSize: fontPx,
-        lineHeight: lineHeight("latin"),
         maxWidth,
-        padding: `${BOX.padY - BOX.lineGap / 2}em ${BOX.padX}em`,
+        ...(!score && {
+          lineHeight: lineHeight("latin"),
+          padding: `${BOX.padY - BOX.lineGap / 2}em ${BOX.padX}em`,
+        }),
       }}
     >
       {editing && overlay.type === "text" ? (
@@ -576,8 +603,12 @@ function OverlayBox({
           onFinish={onFinishEdit}
         />
       ) : (
-        <span ref={contentRef} data-testid="overlay-text">
-          {renderContent(overlay)}
+        <span
+          ref={contentRef}
+          data-testid="overlay-text"
+          className={score ? "block" : undefined}
+        >
+          {renderContent(overlay, scoreboard)}
         </span>
       )}
       {selected && (
@@ -603,11 +634,27 @@ function OverlayBox({
   )
 }
 
-/** What an overlay shows, by type. A score overlay adds its renderer here. */
-function renderContent(overlay: Overlay): ReactNode {
+/** What an overlay shows, by type. */
+function renderContent(
+  overlay: Overlay,
+  scoreboard: OverlayLayerProps["scoreboard"],
+): ReactNode {
   switch (overlay.type) {
     case "text":
       return <TextContent text={overlay.text} />
+    case "score":
+      return scoreboard?.board ? (
+        <Scoreboard names={scoreboard.names} board={scoreboard.board} />
+      ) : (
+        // No board here in the export (before the match, or no score yet): an
+        // outline in the editor only, so it can still be found and moved
+        <span
+          data-testid="scoreboard-empty"
+          className="flex h-[5.02em] min-w-[15em] items-center justify-center rounded-[0.8333em] border-[0.0833em] border-court-foreground/60 border-dashed bg-court-ink/30 px-[0.6667em] text-center font-bold text-court-foreground/80 leading-[1.2]"
+        >
+          No score here
+        </span>
+      )
   }
 }
 

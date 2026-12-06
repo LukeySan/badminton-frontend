@@ -5,6 +5,8 @@ import { client } from "../../src/client/client.gen"
 
 client.setConfig({
   baseURL: `${process.env.VITE_API_URL}`,
+  // Like apiFetch (./http): a request that gets no answer fails instead of hanging
+  timeout: 20_000,
 })
 
 export const createUser = async ({

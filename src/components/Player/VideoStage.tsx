@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import { extractErrorMessage } from "@/utils"
 import { PlayerMessage } from "./controls"
+import { useReleasingRef } from "./releaseVideo"
 import type { VideoPlayer } from "./useVideoPlayer"
 
 /**
@@ -53,6 +54,8 @@ export function VideoStage({
   fullscreenBottom: ReactNode
 }) {
   const { fullscreen, showControls, src, fileUrl } = player
+  // Leaving the screen closes the video's connection (releaseVideo.ts)
+  const videoRef = useReleasingRef(player.videoRef)
 
   const [videoHost] = useState(() => {
     const host = document.createElement("div")
@@ -76,7 +79,7 @@ export function VideoStage({
     <div className="relative size-full overflow-hidden">
       {src ? (
         <video
-          ref={player.videoRef}
+          ref={videoRef}
           src={src}
           // Inline playback, no native controls: iOS must never switch to its own
           // full-screen player (CLAUDE.md).

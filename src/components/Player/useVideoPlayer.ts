@@ -246,6 +246,8 @@ export function useVideoPlayer(
     videoRef,
     fileUrl,
     src,
+    /** The video's metadata is in: seeks are applied (before that, WebKit can drop them). */
+    loaded: mediaDuration > 0,
     time,
     paused,
     duration,

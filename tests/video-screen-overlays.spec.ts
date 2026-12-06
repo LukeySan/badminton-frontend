@@ -31,6 +31,9 @@ import {
 // Phone width with touch, in both themes; the iphone project runs it in WebKit.
 // Gestures are synthetic touch pointer events (tests/utils/touch.ts).
 
+/** Renders MP4s (ffmpeg in the request): its own project, one at a time (playwright.config.ts). */
+const RENDER = { tag: "@render" }
+
 test.use({
   storageState: { cookies: [], origins: [] },
   viewport: { width: 390, height: 844 },
@@ -234,8 +237,9 @@ for (const theme of ["dark", "light"] as const) {
     page,
   }) => {
     const { token, videoId } = await setUp(page, { theme })
-    // 1.5 s into the reel
-    await scrollTimeline(page, 9)
+    // 1.3 s into the reel (8 px; not 1.5 s, where "0:01" / "0:02" depends on the
+    // frame the seek lands on)
+    await scrollTimeline(page, 8)
     await expect(reelTime(page)).toContainText("0:01 /")
 
     await addText(page).click()
@@ -265,7 +269,7 @@ for (const theme of ["dark", "light"] as const) {
       { type: "text", text: "What a rally", x: 0.5, y: 0.5, size: 0.06 },
     ])
     const [saved] = await savedOverlays(token, videoId)
-    expect(saved.start).toBeCloseTo(1.5, 0)
+    expect(saved.start).toBe(1.3)
     expect(saved.end - saved.start).toBeCloseTo(3, 5)
     // The text box uses the export's font
     expect(
@@ -574,7 +578,7 @@ test("Cut splits the text at the playhead, Delete removes it; undo each", async 
   const { token, videoId } = await setUp(page, {
     overlays: [text("o1", 0, 3)],
   })
-  await scrollTimeline(page, 9)
+  await scrollTimeline(page, 8)
   await expect(reelTime(page)).toContainText("0:01 /")
   await tapOn(page, boxes(page))
   const cut = textTools(page).getByRole("button", {
@@ -586,14 +590,14 @@ test("Cut splits the text at the playhead, Delete removes it; undo each", async 
   // The second part is selected
   await expect(bars(page).nth(1)).toHaveAttribute("aria-pressed", "true")
   await expectSaved(token, videoId, [
-    { id: "o1", start: 0, end: 1.5 },
-    { id: "o2", start: 1.5, end: 3, text: "Wow" },
+    { id: "o1", start: 0, end: 1.3 },
+    { id: "o2", start: 1.3, end: 3, text: "Wow" },
   ])
 
   await textTools(page).getByRole("button", { name: "Delete the text" }).click()
   await expect(bars(page)).toHaveCount(1)
   await expect(clipTools(page)).toBeVisible()
-  await expectSaved(token, videoId, [{ id: "o1", start: 0, end: 1.5 }])
+  await expectSaved(token, videoId, [{ id: "o1", start: 0, end: 1.3 }])
 
   await undoButton(page).click()
   await expect(bars(page)).toHaveCount(2)
@@ -707,45 +711,47 @@ test("Thai wraps between words like the export; the box is as wide as its widest
 
 // --- The export --------------------------------------------------------------------
 
-test("the export draws the text where the preview shows it", async ({
-  page,
-}, testInfo) => {
-  test.skip(!hasFfmpeg(), "needs ffmpeg to read the exported MP4's frames")
-  test.slow()
-  const overlay = text("o1", 0, 3, {
-    text: "Rally of the day",
-    x: 0.45,
-    y: 0.3,
-    size: 0.08,
-  })
-  const { token, videoId } = await setUp(page, { overlays: [overlay] })
-  // 1 s into the reel: the text is on
-  await scrollTimeline(page, 6)
-  await expect(boxes(page)).toHaveCount(1)
-  const preview = await rectInFrame(boxes(page))
+test(
+  "the export draws the text where the preview shows it",
+  RENDER,
+  async ({ page }, testInfo) => {
+    test.skip(!hasFfmpeg(), "needs ffmpeg to read the exported MP4's frames")
+    test.slow()
+    const overlay = text("o1", 0, 3, {
+      text: "Rally of the day",
+      x: 0.45,
+      y: 0.3,
+      size: 0.08,
+    })
+    const { token, videoId } = await setUp(page, { overlays: [overlay] })
+    // 1 s into the reel: the text is on
+    await scrollTimeline(page, 6)
+    await expect(boxes(page)).toHaveCount(1)
+    const preview = await rectInFrame(boxes(page))
 
-  // The same reel exported with and without the text: what differs is the box
-  const withText = testInfo.outputPath("with-text.mp4")
-  const without = testInfo.outputPath("without.mp4")
-  const first = await startExport(token, videoId)
-  await renderExport(first)
-  await downloadExport(token, first, withText)
-  await saveReelElsewhere(token, videoId, { overlays: [] })
-  const second = await startExport(token, videoId)
-  await renderExport(second)
-  await downloadExport(token, second, without)
+    // The same reel exported with and without the text: what differs is the box
+    const withText = testInfo.outputPath("with-text.mp4")
+    const without = testInfo.outputPath("without.mp4")
+    const first = await startExport(token, videoId)
+    await renderExport(first)
+    await downloadExport(token, first, withText)
+    await saveReelElsewhere(token, videoId, { overlays: [] })
+    const second = await startExport(token, videoId)
+    await renderExport(second)
+    await downloadExport(token, second, without)
 
-  // 720p 16:9
-  const drawn = changedBox(
-    grabFrame(withText, 1, 1280, 720),
-    grabFrame(without, 1, 1280, 720),
-  )
-  expect(drawn).toBeDefined()
-  testInfo.annotations.push({
-    type: "box (fractions of the frame)",
-    description: JSON.stringify({ preview, export: drawn }),
-  })
-  // Within 1% of the frame (13 px of 1280, 4 px of the phone's preview)
-  for (const side of ["left", "right", "top", "bottom"] as const)
-    expect(Math.abs(drawn![side] - preview[side])).toBeLessThan(0.01)
-})
+    // 720p 16:9
+    const drawn = changedBox(
+      grabFrame(withText, 1, 1280, 720),
+      grabFrame(without, 1, 1280, 720),
+    )
+    expect(drawn).toBeDefined()
+    testInfo.annotations.push({
+      type: "box (fractions of the frame)",
+      description: JSON.stringify({ preview, export: drawn }),
+    })
+    // Within 1% of the frame (13 px of 1280, 4 px of the phone's preview)
+    for (const side of ["left", "right", "top", "bottom"] as const)
+      expect(Math.abs(drawn![side] - preview[side])).toBeLessThan(0.01)
+  },
+)

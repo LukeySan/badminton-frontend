@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test"
-
+import { apiFetch } from "./utils/http"
 import { createUser } from "./utils/privateApi"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser } from "./utils/user"
@@ -330,7 +330,7 @@ test("an older detector's video: no maybes, and Re-analyze with the latest one",
 
   // The backend queues it; answered here so no worker picks the test video up
   const video = await (
-    await fetch(`${process.env.VITE_API_URL}/api/v1/videos/${videoId}`, {
+    await apiFetch(`${process.env.VITE_API_URL}/api/v1/videos/${videoId}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
   ).json()

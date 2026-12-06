@@ -17,9 +17,13 @@ import {
   linePieces,
   MAX_OVERLAYS,
   newOverlayId,
+  newScoreOverlay,
   newTextOverlay,
   type Overlay,
   placeBox,
+  type ScoreOverlay,
+  type TextOverlay,
+  timeLimits,
 } from "./overlays"
 import {
   type Clip,
@@ -42,8 +46,8 @@ const text = (
   id: string,
   start: number,
   end: number,
-  extra: Partial<Overlay> = {},
-): Overlay => ({
+  extra: Partial<TextOverlay> = {},
+): TextOverlay => ({
   id,
   type: "text",
   start,
@@ -339,5 +343,86 @@ describe("the overlay track", () => {
     expect(
       dragOverlayMove({ placed: zoomed, origin, dx: 9999, length: 10 }).span,
     ).toEqual({ start: 9, end: 10 })
+  })
+})
+
+describe("the scoreboard", () => {
+  const board = (id: string, start: number, end: number): ScoreOverlay => ({
+    id,
+    type: "score",
+    start,
+    end,
+    x: 0,
+    y: 0,
+    size: 0.03,
+  })
+
+  test("a new one: the whole reel, top-left (centred on the corner: the margin moves it in), the smallest size", () => {
+    expect(newScoreOverlay({ id: "o1", length: 9.96 })).toEqual(
+      board("o1", 0, 10),
+    )
+  })
+
+  test("one per reel: a second isn't added; cutting makes parts", () => {
+    let history = run(edit(), {
+      type: "add-overlay",
+      overlay: board("o1", 0, 10),
+    })
+    history = editReducer(history, {
+      type: "add-overlay",
+      overlay: board("o2", 0, 10),
+    })
+    expect(presentEdit(history).overlays).toEqual([board("o1", 0, 10)])
+    history = editReducer(history, {
+      type: "cut-overlay",
+      id: "o1",
+      at: 4,
+      newId: "o2",
+    })
+    expect(presentEdit(history).overlays).toEqual([
+      board("o1", 0, 4),
+      board("o2", 4, 10),
+    ])
+  })
+
+  test("parts never overlap: edges stop at the next part, a move slides up to it", () => {
+    const parts = [board("a", 0, 3), board("b", 5, 8), text("t", 0, 10)]
+    expect(timeLimits(parts, "a", 10)).toEqual({ lo: 0, hi: 5 })
+    expect(timeLimits(parts, "b", 10)).toEqual({ lo: 3, hi: 10 })
+    // A text isn't limited by them
+    expect(timeLimits(parts, "t", 10)).toEqual({ lo: 0, hi: 10 })
+    const start = edit(...parts)
+    const set = (id: string, span: { start: number; end: number }) =>
+      presentEdit(
+        run(start, { type: "set-overlay-times", id, span }),
+      ).overlays.find((o) => o.id === id)
+    expect(set("a", { start: 0, end: 7 })).toMatchObject({ start: 0, end: 5 })
+    expect(set("b", { start: 1, end: 8 })).toMatchObject({ start: 3, end: 8 })
+    // Moved onto "b": slides back to touch it, the same length
+    expect(set("a", { start: 4, end: 7 })).toMatchObject({ start: 2, end: 5 })
+  })
+
+  test("dragging a part on the timeline stops at its neighbours", () => {
+    const zoomed = layOut(CLIPS, 60).placed
+    const limits = { lo: 3, hi: 8 }
+    expect(
+      dragOverlayEdge({
+        placed: zoomed,
+        origin: { start: 5, end: 6 },
+        edge: "start",
+        dx: -600,
+        length: 10,
+        limits,
+      }).span,
+    ).toEqual({ start: 3, end: 6 })
+    expect(
+      dragOverlayMove({
+        placed: zoomed,
+        origin: { start: 5, end: 6 },
+        dx: 9999,
+        length: 10,
+        limits,
+      }).span,
+    ).toEqual({ start: 7, end: 8 })
   })
 })

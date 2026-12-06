@@ -1,9 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": {
-    "title": "Badminton Rally Analyzer",
-    "version": "0.1.0"
-  },
+  "info": { "title": "Badminton Rally Analyzer", "version": "0.1.0" },
   "paths": {
     "/api/v1/health": {
       "get": {
@@ -16,9 +13,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Health"
-                }
+                "schema": { "$ref": "#/components/schemas/Health" }
               }
             }
           },
@@ -26,9 +21,7 @@
             "description": "Database unreachable",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Health"
-                }
+                "schema": { "$ref": "#/components/schemas/Health" }
               }
             }
           }
@@ -56,9 +49,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Token"
-                }
+                "schema": { "$ref": "#/components/schemas/Token" }
               }
             }
           },
@@ -66,9 +57,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -86,18 +75,12 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/UserPublic" }
               }
             }
           }
         },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ]
+        "security": [{ "OAuth2PasswordBearer": [] }]
       }
     },
     "/api/v1/password-recovery/{email}": {
@@ -111,10 +94,7 @@
             "name": "email",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Email"
-            }
+            "schema": { "type": "string", "title": "Email" }
           }
         ],
         "responses": {
@@ -122,9 +102,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
+                "schema": { "$ref": "#/components/schemas/Message" }
               }
             }
           },
@@ -132,9 +110,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -150,9 +126,7 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NewPassword"
-              }
+              "schema": { "$ref": "#/components/schemas/NewPassword" }
             }
           },
           "required": true
@@ -162,9 +136,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
+                "schema": { "$ref": "#/components/schemas/Message" }
               }
             }
           },
@@ -172,9 +144,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -187,40 +157,25 @@
         "summary": "Recover Password Html Content",
         "description": "HTML Content for Password Recovery",
         "operationId": "login-recover_password_html_content",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "email",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Email"
-            }
+            "schema": { "type": "string", "title": "Email" }
           }
         ],
         "responses": {
           "200": {
             "description": "Successful Response",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
+            "content": { "text/html": { "schema": { "type": "string" } } }
           },
           "422": {
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -233,31 +188,19 @@
         "summary": "Read Users",
         "description": "Retrieve users.",
         "operationId": "users-read_users",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "skip",
             "in": "query",
             "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 0,
-              "title": "Skip"
-            }
+            "schema": { "type": "integer", "default": 0, "title": "Skip" }
           },
           {
             "name": "limit",
             "in": "query",
             "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 100,
-              "title": "Limit"
-            }
+            "schema": { "type": "integer", "default": 100, "title": "Limit" }
           }
         ],
         "responses": {
@@ -265,9 +208,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UsersPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/UsersPublic" }
               }
             }
           },
@@ -275,9 +216,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -288,18 +227,12 @@
         "summary": "Create User",
         "description": "Create new user.",
         "operationId": "users-create_user",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserCreate"
-              }
+              "schema": { "$ref": "#/components/schemas/UserCreate" }
             }
           }
         },
@@ -308,9 +241,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/UserPublic" }
               }
             }
           },
@@ -318,9 +249,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -338,18 +267,12 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/UserPublic" }
               }
             }
           }
         },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ]
+        "security": [{ "OAuth2PasswordBearer": [] }]
       },
       "delete": {
         "tags": ["users"],
@@ -361,18 +284,12 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
+                "schema": { "$ref": "#/components/schemas/Message" }
               }
             }
           }
         },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ]
+        "security": [{ "OAuth2PasswordBearer": [] }]
       },
       "patch": {
         "tags": ["users"],
@@ -382,9 +299,7 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserUpdateMe"
-              }
+              "schema": { "$ref": "#/components/schemas/UserUpdateMe" }
             }
           },
           "required": true
@@ -394,9 +309,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/UserPublic" }
               }
             }
           },
@@ -404,18 +317,12 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
         },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ]
+        "security": [{ "OAuth2PasswordBearer": [] }]
       }
     },
     "/api/v1/users/me/password": {
@@ -427,9 +334,7 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdatePassword"
-              }
+              "schema": { "$ref": "#/components/schemas/UpdatePassword" }
             }
           },
           "required": true
@@ -439,9 +344,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
+                "schema": { "$ref": "#/components/schemas/Message" }
               }
             }
           },
@@ -449,18 +352,12 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
         },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ]
+        "security": [{ "OAuth2PasswordBearer": [] }]
       }
     },
     "/api/v1/users/signup": {
@@ -472,9 +369,7 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserRegister"
-              }
+              "schema": { "$ref": "#/components/schemas/UserRegister" }
             }
           },
           "required": true
@@ -484,9 +379,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/UserPublic" }
               }
             }
           },
@@ -494,9 +387,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -509,21 +400,13 @@
         "summary": "Read User By Id",
         "description": "Get a specific user by id.",
         "operationId": "users-read_user_by_id",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "user_id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "User Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "User Id" }
           }
         ],
         "responses": {
@@ -531,9 +414,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/UserPublic" }
               }
             }
           },
@@ -541,9 +422,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -554,30 +433,20 @@
         "summary": "Update User",
         "description": "Update a user.",
         "operationId": "users-update_user",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "user_id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "User Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "User Id" }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserUpdate"
-              }
+              "schema": { "$ref": "#/components/schemas/UserUpdate" }
             }
           }
         },
@@ -586,9 +455,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/UserPublic" }
               }
             }
           },
@@ -596,9 +463,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -609,21 +474,13 @@
         "summary": "Delete User",
         "description": "Delete a user.",
         "operationId": "users-delete_user",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "user_id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "User Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "User Id" }
           }
         ],
         "responses": {
@@ -631,9 +488,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
+                "schema": { "$ref": "#/components/schemas/Message" }
               }
             }
           },
@@ -641,9 +496,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -656,11 +509,7 @@
         "summary": "Test Email",
         "description": "Test emails.",
         "operationId": "utils-test_email",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "email_to",
@@ -678,9 +527,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
+                "schema": { "$ref": "#/components/schemas/Message" }
               }
             }
           },
@@ -688,9 +535,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -723,31 +568,19 @@
         "summary": "Read Videos",
         "description": "Your videos, newest first, each with its rally count and total rally time.",
         "operationId": "videos-read_videos",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "skip",
             "in": "query",
             "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 0,
-              "title": "Skip"
-            }
+            "schema": { "type": "integer", "default": 0, "title": "Skip" }
           },
           {
             "name": "limit",
             "in": "query",
             "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 100,
-              "title": "Limit"
-            }
+            "schema": { "type": "integer", "default": 100, "title": "Limit" }
           },
           {
             "name": "all",
@@ -767,22 +600,16 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VideosPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/VideosPublic" }
               }
             }
           },
-          "403": {
-            "description": "all=true without superuser rights"
-          },
+          "403": { "description": "all=true without superuser rights" },
           "422": {
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -791,13 +618,9 @@
       "post": {
         "tags": ["videos"],
         "summary": "Upload Video",
-        "description": "Upload a video (multipart, field `file`). Status starts as `uploaded`.\nLimits: MAX_UPLOAD_BYTES (413) and MAX_VIDEO_MINUTES (422).",
+        "description": "Upload a video (multipart, field `file`). Status starts as `uploaded`.\nLimits: MAX_UPLOAD_BYTES (413) and MAX_VIDEO_MINUTES (422).\nOptional form fields: the match (same as PATCH /videos/{id}); track_score needs\nmatch_type doubles.",
         "operationId": "videos-upload_video",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -813,23 +636,15 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VideoPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/VideoPublic" }
               }
             }
           },
-          "411": {
-            "description": "No Content-Length header"
-          },
-          "413": {
-            "description": "File larger than MAX_UPLOAD_BYTES (2 GB)"
-          },
-          "415": {
-            "description": "Not a video file type"
-          },
+          "411": { "description": "No Content-Length header" },
+          "413": { "description": "File larger than MAX_UPLOAD_BYTES (2 GB)" },
+          "415": { "description": "Not a video file type" },
           "422": {
-            "description": "Video longer than MAX_VIDEO_MINUTES (60), or invalid form"
+            "description": "Video longer than MAX_VIDEO_MINUTES (60), invalid form, or track_score for a match that isn't doubles (code not_doubles)"
           }
         }
       }
@@ -838,23 +653,15 @@
       "get": {
         "tags": ["videos"],
         "summary": "Read Video",
-        "description": "Get a video: status (uploaded \u2192 queued \u2192 processing \u2192 done | failed), progress,\nsize, court, rally count and total rally time.",
+        "description": "Get a video: status (uploaded → queued → processing → done | failed), progress,\nsize, court, rally count and total rally time.",
         "operationId": "videos-read_video",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "responses": {
@@ -862,9 +669,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VideoPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/VideoPublic" }
               }
             }
           },
@@ -872,9 +677,51 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["videos"],
+        "summary": "Update Video",
+        "description": "Change the match: type, team names, first server, score tracking, and the\nmatch's first and last rally (warm-up before / practice after don't count).\nOnly the fields sent change. Turning track_score on for a processed video starts\nreading the serves (a short worker job); setting the first and last rally makes\nthe score available (GET /videos/{id}/score).",
+        "operationId": "videos-update_video",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/VideoUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/VideoPublic" }
+              }
+            }
+          },
+          "409": {
+            "description": "Changing the match's rallies while queued/processing"
+          },
+          "422": {
+            "description": "code not_doubles: track_score needs match_type doubles. Without a code: a rally that isn't this video's, or the first rally after the last",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
               }
             }
           }
@@ -885,21 +732,13 @@
         "summary": "Delete Video",
         "description": "Delete a video with its rallies and files (yours, or any as a superuser).\nNot allowed while it's being processed.",
         "operationId": "videos-delete_video",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "responses": {
@@ -907,22 +746,16 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
+                "schema": { "$ref": "#/components/schemas/Message" }
               }
             }
           },
-          "409": {
-            "description": "The video is being processed"
-          },
+          "409": { "description": "The video is being processed" },
           "422": {
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -935,21 +768,13 @@
         "summary": "Read Video Frame",
         "description": "One frame as JPEG, for marking the court corners.",
         "operationId": "videos-read_video_frame",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           },
           {
             "name": "t",
@@ -968,17 +793,13 @@
         "responses": {
           "200": {
             "description": "Successful Response",
-            "content": {
-              "image/jpeg": {}
-            }
+            "content": { "image/jpeg": {} }
           },
           "422": {
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -991,30 +812,20 @@
         "summary": "Update Video Court",
         "description": "Save the 4 court corners (fractions 0-1). Not allowed while queued/processing.",
         "operationId": "videos-update_video_court",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CourtUpdate"
-              }
+              "schema": { "$ref": "#/components/schemas/CourtUpdate" }
             }
           }
         },
@@ -1023,9 +834,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VideoPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/VideoPublic" }
               }
             }
           },
@@ -1033,9 +842,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -1048,21 +855,13 @@
         "summary": "Process Video",
         "description": "Queue the video for rally detection. At most MAX_ACTIVE_VIDEOS_PER_USER of a\nuser's videos can be queued or processing at once (429 beyond that).",
         "operationId": "videos-process_video",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "responses": {
@@ -1070,9 +869,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VideoPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/VideoPublic" }
               }
             }
           },
@@ -1086,9 +883,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -1101,21 +896,13 @@
         "summary": "Read Video Rallies",
         "description": "The video's rallies (detected, then corrected by the user), in seconds,\nnumbered in time order.",
         "operationId": "videos-read_video_rallies",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "responses": {
@@ -1123,9 +910,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RalliesPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/RalliesPublic" }
               }
             }
           },
@@ -1133,9 +918,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -1146,30 +929,20 @@
         "summary": "Add Rally",
         "description": "Add a rally the detector missed. It must not overlap another rally.",
         "operationId": "rallies-add_rally",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RallyTimes"
-              }
+              "schema": { "$ref": "#/components/schemas/RallyTimes" }
             }
           }
         },
@@ -1178,15 +951,11 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RallyChange"
-                }
+                "schema": { "$ref": "#/components/schemas/RallyChange" }
               }
             }
           },
-          "404": {
-            "description": "Video or rally not found"
-          },
+          "404": { "description": "Video or rally not found" },
           "409": {
             "description": "The video is queued/processing, the times overlap another rally, or (merge) the rallies aren't neighbours"
           },
@@ -1202,21 +971,13 @@
         "summary": "Read Video Trajectory",
         "description": "Shuttle positions for every frame from `start` to `end` (seconds), as fractions\nof the frame like the court corners. For drawing the shuttle trail.\nAt most 600 seconds per request.",
         "operationId": "videos-read_video_trajectory",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           },
           {
             "name": "start",
@@ -1248,9 +1009,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TrajectoryPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/TrajectoryPublic" }
               }
             }
           },
@@ -1258,9 +1017,7 @@
             "description": "code `trajectory_missing`: the video was analyzed before trajectories were saved (or not analyzed yet); re-analyzing it adds one. A video that doesn't exist gives a plain 404 without a code.",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorWithCode"
-                }
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
               }
             }
           },
@@ -1268,9 +1025,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -1283,21 +1038,13 @@
         "summary": "Read Video File Url",
         "description": "A temporary link for playing the video in the browser.\n\n`<video src>` can't send the login header, so use this URL (it carries a\nsigned token for this one video) instead of putting the login token in a URL.",
         "operationId": "videos-read_video_file_url",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "responses": {
@@ -1305,9 +1052,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FileUrl"
-                }
+                "schema": { "$ref": "#/components/schemas/FileUrl" }
               }
             }
           },
@@ -1315,9 +1060,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -1330,21 +1073,13 @@
         "summary": "Read Video Thumbnails Url",
         "description": "Temporary links (12 h) to the thumbnail strip: one small frame per second,\npacked into sprite sheets. Fetch `index_url` for the layout (interval, tile\nsize, columns, rows, count), then the sheets as needed.",
         "operationId": "videos-read_video_thumbnails_url",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "responses": {
@@ -1352,9 +1087,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ThumbnailUrls"
-                }
+                "schema": { "$ref": "#/components/schemas/ThumbnailUrls" }
               }
             }
           },
@@ -1362,9 +1095,7 @@
             "description": "code `thumbnails_missing`: analyzed before thumbnails existed, or not analyzed yet (see the backfill command). A video that doesn't exist gives a plain 404 without a code.",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorWithCode"
-                }
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
               }
             }
           },
@@ -1372,9 +1103,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -1392,20 +1121,13 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           },
           {
             "name": "name",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Name"
-            }
+            "schema": { "type": "string", "title": "Name" }
           },
           {
             "name": "token",
@@ -1422,21 +1144,14 @@
         "responses": {
           "200": {
             "description": "Successful Response",
-            "content": {
-              "image/jpeg": {},
-              "application/json": {}
-            }
+            "content": { "image/jpeg": {}, "application/json": {} }
           },
-          "403": {
-            "description": "Invalid or expired link"
-          },
+          "403": { "description": "Invalid or expired link" },
           "422": {
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -1454,11 +1169,7 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           },
           {
             "name": "token",
@@ -1473,16 +1184,12 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Successful Response"
-          },
+          "200": { "description": "Successful Response" },
           "422": {
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -1495,39 +1202,26 @@
         "summary": "Edit Rally",
         "description": "Set a rally's start and end.",
         "operationId": "rallies-edit_rally",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           },
           {
             "name": "rally_id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Rally Id"
-            }
+            "schema": { "type": "integer", "title": "Rally Id" }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RallyTimes"
-              }
+              "schema": { "$ref": "#/components/schemas/RallyTimes" }
             }
           }
         },
@@ -1536,15 +1230,11 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RallyChange"
-                }
+                "schema": { "$ref": "#/components/schemas/RallyChange" }
               }
             }
           },
-          "404": {
-            "description": "Video or rally not found"
-          },
+          "404": { "description": "Video or rally not found" },
           "409": {
             "description": "The video is queued/processing, the times overlap another rally, or (merge) the rallies aren't neighbours"
           },
@@ -1558,30 +1248,19 @@
         "summary": "Delete Rally",
         "description": "Delete a rally (e.g. a false detection). Reel segments of it keep playing,\nlabelled rally_id null.",
         "operationId": "rallies-delete_rally",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           },
           {
             "name": "rally_id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Rally Id"
-            }
+            "schema": { "type": "integer", "title": "Rally Id" }
           }
         ],
         "responses": {
@@ -1589,15 +1268,11 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RallyChange"
-                }
+                "schema": { "$ref": "#/components/schemas/RallyChange" }
               }
             }
           },
-          "404": {
-            "description": "Video or rally not found"
-          },
+          "404": { "description": "Video or rally not found" },
           "409": {
             "description": "The video is queued/processing, the times overlap another rally, or (merge) the rallies aren't neighbours"
           },
@@ -1613,30 +1288,19 @@
         "summary": "Confirm Rally",
         "description": "\"Yes, that's a rally\": clears `is_maybe` on a rally the detector was unsure\nabout. Logged as a correction (a training label). No-op for other rallies.\nTo answer \"no\", delete the rally.",
         "operationId": "rallies-confirm_rally",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           },
           {
             "name": "rally_id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Rally Id"
-            }
+            "schema": { "type": "integer", "title": "Rally Id" }
           }
         ],
         "responses": {
@@ -1644,15 +1308,11 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RallyChange"
-                }
+                "schema": { "$ref": "#/components/schemas/RallyChange" }
               }
             }
           },
-          "404": {
-            "description": "Video or rally not found"
-          },
+          "404": { "description": "Video or rally not found" },
           "409": {
             "description": "The video is queued/processing, the times overlap another rally, or (merge) the rallies aren't neighbours"
           },
@@ -1666,30 +1326,19 @@
         "summary": "Unconfirm Rally",
         "description": "Undo a confirm: the rally is shown as a \"maybe\" again (`is_maybe` true). The\napp uses it to undo \"Keep\", and after re-adding a deleted maybe (undo of the\ndelete). Logged as a correction. No-op for a rally that is already a maybe.",
         "operationId": "rallies-unconfirm_rally",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           },
           {
             "name": "rally_id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Rally Id"
-            }
+            "schema": { "type": "integer", "title": "Rally Id" }
           }
         ],
         "responses": {
@@ -1697,15 +1346,11 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RallyChange"
-                }
+                "schema": { "$ref": "#/components/schemas/RallyChange" }
               }
             }
           },
-          "404": {
-            "description": "Video or rally not found"
-          },
+          "404": { "description": "Video or rally not found" },
           "409": {
             "description": "The video is queued/processing, the times overlap another rally, or (merge) the rallies aren't neighbours"
           },
@@ -1721,39 +1366,26 @@
         "summary": "Split Rally",
         "description": "Split a rally in two at `at` seconds. The first part keeps the id; the second\nis a new rally.",
         "operationId": "rallies-split_rally",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           },
           {
             "name": "rally_id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Rally Id"
-            }
+            "schema": { "type": "integer", "title": "Rally Id" }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RallySplit"
-              }
+              "schema": { "$ref": "#/components/schemas/RallySplit" }
             }
           }
         },
@@ -1762,15 +1394,11 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RallyChange"
-                }
+                "schema": { "$ref": "#/components/schemas/RallyChange" }
               }
             }
           },
-          "404": {
-            "description": "Video or rally not found"
-          },
+          "404": { "description": "Video or rally not found" },
           "409": {
             "description": "The video is queued/processing, the times overlap another rally, or (merge) the rallies aren't neighbours"
           },
@@ -1786,30 +1414,20 @@
         "summary": "Merge Rallies",
         "description": "Merge two neighbouring rallies into one new rally (new id). Reel segments of\neither keep playing, labelled rally_id null (both old rallies are gone).",
         "operationId": "rallies-merge_rallies",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RallyMerge"
-              }
+              "schema": { "$ref": "#/components/schemas/RallyMerge" }
             }
           }
         },
@@ -1818,15 +1436,11 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RallyChange"
-                }
+                "schema": { "$ref": "#/components/schemas/RallyChange" }
               }
             }
           },
-          "404": {
-            "description": "Video or rally not found"
-          },
+          "404": { "description": "Video or rally not found" },
           "409": {
             "description": "The video is queued/processing, the times overlap another rally, or (merge) the rallies aren't neighbours"
           },
@@ -1842,21 +1456,13 @@
         "summary": "Read Video Reel",
         "description": "The video's reel with its edit list.",
         "operationId": "reels-read_video_reel",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "responses": {
@@ -1864,9 +1470,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReelPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/ReelPublic" }
               }
             }
           },
@@ -1874,9 +1478,7 @@
             "description": "code `reel_missing`: the video has no reel yet (create it with PUT). A video that doesn't exist gives a plain 404 without a code.",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorWithCode"
-                }
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
               }
             }
           },
@@ -1884,9 +1486,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -1897,30 +1497,20 @@
         "summary": "Save Video Reel",
         "description": "Create or save the video's reel: replaces the title and the whole edit list\n(segment times are stored to 0.1 s; a rally_id that isn't one of the video's\nrallies is stored as null). Send `updated_at: null` to create it (201),\nor the `updated_at` you loaded to update it (200). If it isn't as you last saw it\n(it now exists, changed, or was deleted), nothing is saved: 409, reload.\nThe reel belongs to the video's owner, also when a superuser saves it.",
         "operationId": "reels-save_video_reel",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReelSave"
-              }
+              "schema": { "$ref": "#/components/schemas/ReelSave" }
             }
           }
         },
@@ -1929,9 +1519,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReelPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/ReelPublic" }
               }
             }
           },
@@ -1939,9 +1527,7 @@
             "description": "Created (updated_at was null)",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReelPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/ReelPublic" }
               }
             }
           },
@@ -1949,9 +1535,7 @@
             "description": "code `reel_changed`: saved, created or deleted elsewhere (another tab or device) since you loaded it. Load it again.",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorWithCode"
-                }
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
               }
             }
           },
@@ -1968,41 +1552,25 @@
         "description": "Deprecated: use GET /videos/{id}/reel. The video's reel (at most one now).",
         "operationId": "reels-read_reels",
         "deprecated": true,
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           },
           {
             "name": "skip",
             "in": "query",
             "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 0,
-              "title": "Skip"
-            }
+            "schema": { "type": "integer", "default": 0, "title": "Skip" }
           },
           {
             "name": "limit",
             "in": "query",
             "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 100,
-              "title": "Limit"
-            }
+            "schema": { "type": "integer", "default": 100, "title": "Limit" }
           }
         ],
         "responses": {
@@ -2010,9 +1578,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReelsPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/ReelsPublic" }
               }
             }
           },
@@ -2020,9 +1586,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -2034,30 +1598,20 @@
         "description": "Deprecated: use PUT /videos/{id}/reel. Get-or-create: creates the video's reel\n(201), or, if it already has one, returns that one unchanged (200; the body is\nignored), so the old \"make a highlight\" flow opens the existing reel.",
         "operationId": "reels-create_reel",
         "deprecated": true,
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReelCreate"
-              }
+              "schema": { "$ref": "#/components/schemas/ReelCreate" }
             }
           }
         },
@@ -2066,9 +1620,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReelPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/ReelPublic" }
               }
             }
           },
@@ -2076,9 +1628,7 @@
             "description": "The video's existing reel",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReelPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/ReelPublic" }
               }
             }
           },
@@ -2095,21 +1645,13 @@
         "description": "Deprecated: use GET /videos/{id}/reel. Get a reel with its edit list.",
         "operationId": "reels-read_reel",
         "deprecated": true,
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "reel_id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Reel Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Reel Id" }
           }
         ],
         "responses": {
@@ -2117,9 +1659,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReelPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/ReelPublic" }
               }
             }
           },
@@ -2127,9 +1667,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -2141,30 +1679,20 @@
         "description": "Deprecated: use PUT /videos/{id}/reel. Save a reel: replaces the title and the\nwhole edit list. Send the `updated_at` you loaded; 409 if it was saved since.",
         "operationId": "reels-update_reel",
         "deprecated": true,
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "reel_id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Reel Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Reel Id" }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReelUpdate"
-              }
+              "schema": { "$ref": "#/components/schemas/ReelUpdate" }
             }
           }
         },
@@ -2173,9 +1701,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReelPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/ReelPublic" }
               }
             }
           },
@@ -2183,9 +1709,7 @@
             "description": "code `reel_changed`: saved, created or deleted elsewhere (another tab or device) since you loaded it. Load it again.",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorWithCode"
-                }
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
               }
             }
           },
@@ -2200,21 +1724,13 @@
         "description": "Deprecated (no replacement yet). Delete a reel (soft); the video and its\nrallies are not affected. The video can then get a new reel.",
         "operationId": "reels-delete_reel",
         "deprecated": true,
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "reel_id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Reel Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Reel Id" }
           }
         ],
         "responses": {
@@ -2222,9 +1738,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
+                "schema": { "$ref": "#/components/schemas/Message" }
               }
             }
           },
@@ -2232,9 +1746,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -2247,30 +1759,20 @@
         "summary": "Create Export",
         "description": "Export the video's reel to an MP4, rendered by a worker; poll GET /exports/{id}.\nWhat's rendered is fixed now: editing the reel or its rallies afterwards\ndoesn't change this export. Its segments in order, slow-mo ones at half speed.\nAt most MAX_ACTIVE_EXPORTS_PER_USER (3) queued or processing per user (429).",
         "operationId": "exports-create_export",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ExportCreate"
-              }
+              "schema": { "$ref": "#/components/schemas/ExportCreate" }
             }
           }
         },
@@ -2279,9 +1781,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExportPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/ExportPublic" }
               }
             }
           },
@@ -2289,18 +1789,14 @@
             "description": "code `reel_missing`: the video has no reel yet. A video that doesn't exist gives a plain 404 without a code.",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorWithCode"
-                }
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
               }
             }
           },
           "409": {
             "description": "The reel has no segments, or an export of it is already queued or processing"
           },
-          "422": {
-            "description": "1080p for a video smaller than 1080p"
-          },
+          "422": { "description": "1080p for a video smaller than 1080p" },
           "429": {
             "description": "Too many of your exports queued or processing"
           }
@@ -2311,21 +1807,13 @@
         "summary": "Read Video Exports",
         "description": "The video's exports, newest first (not deleted; expired ones until the purge\nremoves them).",
         "operationId": "exports-read_video_exports",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "responses": {
@@ -2333,9 +1821,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExportsPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/ExportsPublic" }
               }
             }
           },
@@ -2343,9 +1829,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -2356,13 +1840,9 @@
       "get": {
         "tags": ["exports"],
         "summary": "Read Export",
-        "description": "One export: status (queued \u2192 processing \u2192 done | failed), progress (0-1),\nfailure reason, size, and when its file will be deleted.",
+        "description": "One export: status (queued → processing → done | failed), progress (0-1),\nfailure reason, size, and when its file will be deleted.",
         "operationId": "exports-read_export",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "export_id",
@@ -2380,9 +1860,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExportPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/ExportPublic" }
               }
             }
           },
@@ -2390,9 +1868,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -2403,11 +1879,7 @@
         "summary": "Delete Export",
         "description": "Delete an export (soft) and its file. A render in progress stops.",
         "operationId": "exports-delete_export",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "export_id",
@@ -2425,9 +1897,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
+                "schema": { "$ref": "#/components/schemas/Message" }
               }
             }
           },
@@ -2435,9 +1905,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -2450,11 +1918,7 @@
         "summary": "Retry Export",
         "description": "Queue a failed export again (\"Try again\"). It renders the same snapshot: what\nthe reel was when the export was requested, not what it is now. Keeps its\ncreated_at and expires_at.",
         "operationId": "exports-retry_export",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "export_id",
@@ -2472,18 +1936,14 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExportPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/ExportPublic" }
               }
             }
           },
           "409": {
             "description": "Not failed (queued, processing or done), or another export of this reel is already queued or processing"
           },
-          "410": {
-            "description": "Expired: export the reel again instead"
-          },
+          "410": { "description": "Expired: export the reel again instead" },
           "429": {
             "description": "Too many of your exports queued or processing"
           },
@@ -2491,9 +1951,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -2506,11 +1964,7 @@
         "summary": "Read Export Download",
         "description": "A temporary link to download the finished MP4 (saved as `filename`). The link\nexpires after 12 hours, or when the export does.",
         "operationId": "exports-read_export_download",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
+        "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
             "name": "export_id",
@@ -2528,15 +1982,11 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExportDownload"
-                }
+                "schema": { "$ref": "#/components/schemas/ExportDownload" }
               }
             }
           },
-          "409": {
-            "description": "Not finished yet (or it failed)"
-          },
+          "409": { "description": "Not finished yet (or it failed)" },
           "410": {
             "description": "Expired: the file has been or is about to be deleted"
           },
@@ -2544,9 +1994,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -2585,20 +2033,212 @@
         "responses": {
           "200": {
             "description": "Successful Response",
-            "content": {
-              "video/mp4": {}
-            }
+            "content": { "video/mp4": {} }
           },
-          "403": {
-            "description": "Invalid or expired link"
-          },
+          "403": { "description": "Invalid or expired link" },
           "422": {
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/videos/{id}/score": {
+      "get": {
+        "tags": ["score"],
+        "summary": "Read Score",
+        "description": "Every rally of the match in time order: whether it was a point, who won it\n(teams are \"near\" / \"far\", named by their side when the match starts), how sure\nthe decoder is, and the score after it; points the detector missed (no chapter)\nand the games. `unsure` rallies are the ones to check.",
+        "operationId": "score-read_score",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ScorePublic" }
+              }
+            }
+          },
+          "404": { "description": "Video (or rally) not found" },
+          "409": {
+            "description": "code score_off: score tracking is off; score_needs_bounds: confirm the match's first and last rally first. Without a code: the video is queued/processing.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
+              }
+            }
+          },
+          "422": {
+            "description": "code not_doubles: scoring is for doubles only. Without a code: invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/videos/{id}/score/questions": {
+      "get": {
+        "tags": ["score"],
+        "summary": "Read Score Questions",
+        "description": "What the serves can't settle, in time order (the last point last): \"real\nrally?\", \"missed point?\" and \"who won the last point?\", each with the stretch of\nvideo to loop and a short reason. Answered questions disappear; new ones can\nappear after answers.",
+        "operationId": "score-read_score_questions",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ScoreQuestions" }
+              }
+            }
+          },
+          "404": { "description": "Video (or rally) not found" },
+          "409": {
+            "description": "code score_off: score tracking is off; score_needs_bounds: confirm the match's first and last rally first. Without a code: the video is queued/processing.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
+              }
+            }
+          },
+          "422": {
+            "description": "code not_doubles: scoring is for doubles only. Without a code: invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/videos/{id}/score/answers": {
+      "post": {
+        "tags": ["score"],
+        "summary": "Answer Score Questions",
+        "description": "Answer questions (one or several), then re-decode. real_rally: real /\nnot_a_point (the chapter stays either way). missed_point: yes (a score-only\npoint in the gap before rally_id, with its winner if known) / no. last_point: the\nteam that won it. Returns the questions still open.",
+        "operationId": "score-answer_score_questions",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ScoreAnswers" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ScoreQuestions" }
+              }
+            }
+          },
+          "404": { "description": "Video (or rally) not found" },
+          "409": {
+            "description": "code score_off: score tracking is off; score_needs_bounds: confirm the match's first and last rally first. Without a code: the video is queued/processing.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
+              }
+            }
+          },
+          "422": {
+            "description": "code not_doubles: scoring is for doubles only. Without a code: invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/videos/{id}/score/rallies/{rally_id}": {
+      "put": {
+        "tags": ["score"],
+        "summary": "Set Rally Winner",
+        "description": "Say who won this rally (flip a point); null hands it back to the decoder. The\nwhole match is re-decoded with it, so the scores after it follow.",
+        "operationId": "score-set_rally_winner",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
+          },
+          {
+            "name": "rally_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Rally Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WinnerOverride" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ScorePublic" }
+              }
+            }
+          },
+          "404": { "description": "Video (or rally) not found" },
+          "409": {
+            "description": "code score_off: score tracking is off; score_needs_bounds: confirm the match's first and last rally first. Without a code: the video is queued/processing.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
+              }
+            }
+          },
+          "422": {
+            "description": "code not_doubles: scoring is for doubles only. Without a code: invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorWithCode" }
               }
             }
           }
@@ -2614,9 +2254,7 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PrivateUserCreate"
-              }
+              "schema": { "$ref": "#/components/schemas/PrivateUserCreate" }
             }
           },
           "required": true
@@ -2626,9 +2264,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/UserPublic" }
               }
             }
           },
@@ -2636,9 +2272,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -2656,20 +2290,14 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PrivateAnalysis"
-              }
+              "schema": { "$ref": "#/components/schemas/PrivateAnalysis" }
             }
           }
         },
@@ -2678,9 +2306,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VideoPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/VideoPublic" }
               }
             }
           },
@@ -2688,9 +2314,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -2708,20 +2332,14 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PrivateExportState"
-              }
+              "schema": { "$ref": "#/components/schemas/PrivateExportState" }
             }
           }
         },
@@ -2730,8 +2348,44 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
+                "schema": { "$ref": "#/components/schemas/ExportPublic" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/private/exports/{id}/scoreboard": {
+      "get": {
+        "tags": ["private"],
+        "summary": "Read Export Scoreboard",
+        "description": "Test fixture: the export's scoreboard pieces with the numbers the worker would\ndraw now ({start, end, x, y, size, board} in output seconds; see\napp/scoring/scoreboard.py), so a test can compare them with the app's preview.",
+        "operationId": "private-read_export_scoreboard",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ExportPublic"
+                  "type": "array",
+                  "items": { "type": "object", "additionalProperties": true },
+                  "title": "Response Private-Read Export Scoreboard"
                 }
               }
             }
@@ -2740,9 +2394,7 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -2760,11 +2412,7 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
           }
         ],
         "responses": {
@@ -2772,9 +2420,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExportPublic"
-                }
+                "schema": { "$ref": "#/components/schemas/ExportPublic" }
               }
             }
           },
@@ -2782,9 +2428,49 @@
             "description": "Validation Error",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/private/videos/{id}/score-match": {
+      "post": {
+        "tags": ["private"],
+        "summary": "Set Score Match",
+        "description": "Test fixture: finish a video as the worker would with the rallies of a doubles\nmatch with these winners (one every 20 s from 10 s, 8 s long: the backend's\nscoring test builder), and the serve evidence a perfect read would give, as the\nevidence job would store it. No evidence job is left queued, so the score is\ndecoded from this evidence only. The video's match settings (doubles, scoring,\nnames, first rally) are the caller's: upload form fields or PATCH.",
+        "operationId": "private-set_score_match",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PrivateScoreMatch" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/VideoPublic" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
           }
@@ -2798,50 +2484,24 @@
         "properties": {
           "grant_type": {
             "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^password$"
-              },
-              {
-                "type": "null"
-              }
+              { "type": "string", "pattern": "^password$" },
+              { "type": "null" }
             ],
             "title": "Grant Type"
           },
-          "username": {
-            "type": "string",
-            "title": "Username"
-          },
+          "username": { "type": "string", "title": "Username" },
           "password": {
             "type": "string",
             "format": "password",
             "title": "Password"
           },
-          "scope": {
-            "type": "string",
-            "title": "Scope",
-            "default": ""
-          },
+          "scope": { "type": "string", "title": "Scope", "default": "" },
           "client_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Client Id"
           },
           "client_secret": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
             "format": "password",
             "title": "Client Secret"
           }
@@ -2856,6 +2516,37 @@
             "type": "string",
             "contentMediaType": "application/octet-stream",
             "title": "File"
+          },
+          "match_type": {
+            "type": "string",
+            "enum": ["singles", "doubles", "unknown"],
+            "title": "Match Type",
+            "default": "unknown"
+          },
+          "near_name": {
+            "anyOf": [
+              { "type": "string", "maxLength": 60 },
+              { "type": "null" }
+            ],
+            "title": "Near Name"
+          },
+          "far_name": {
+            "anyOf": [
+              { "type": "string", "maxLength": 60 },
+              { "type": "null" }
+            ],
+            "title": "Far Name"
+          },
+          "first_server": {
+            "type": "string",
+            "enum": ["near", "far", "unknown"],
+            "title": "First Server",
+            "default": "unknown"
+          },
+          "track_score": {
+            "type": "boolean",
+            "title": "Track Score",
+            "default": false
           }
         },
         "type": "object",
@@ -2867,16 +2558,8 @@
           "corners": {
             "items": {
               "prefixItems": [
-                {
-                  "type": "number",
-                  "maximum": 1.3,
-                  "minimum": -0.3
-                },
-                {
-                  "type": "number",
-                  "maximum": 1.3,
-                  "minimum": -0.3
-                }
+                { "type": "number", "maximum": 1.3, "minimum": -0.3 },
+                { "type": "number", "maximum": 1.3, "minimum": -0.3 }
               ],
               "type": "array",
               "maxItems": 2,
@@ -2899,6 +2582,9 @@
       "ErrorCode": {
         "type": "string",
         "enum": [
+          "score_off",
+          "score_needs_bounds",
+          "not_doubles",
           "trajectory_missing",
           "reel_changed",
           "reel_missing",
@@ -2908,13 +2594,8 @@
       },
       "ErrorWithCode": {
         "properties": {
-          "detail": {
-            "type": "string",
-            "title": "Detail"
-          },
-          "code": {
-            "$ref": "#/components/schemas/ErrorCode"
-          }
+          "detail": { "type": "string", "title": "Detail" },
+          "code": { "$ref": "#/components/schemas/ErrorCode" }
         },
         "type": "object",
         "required": ["detail", "code"],
@@ -2932,13 +2613,8 @@
           },
           "format": {
             "anyOf": [
-              {
-                "type": "string",
-                "enum": ["16:9", "9:16"]
-              },
-              {
-                "type": "null"
-              }
+              { "type": "string", "enum": ["16:9", "9:16"] },
+              { "type": "null" }
             ],
             "title": "Format",
             "description": "null: the reel's format"
@@ -2954,10 +2630,7 @@
             "title": "Url",
             "description": "Signed link (relative to the API host); the response is an attachment named `filename`"
           },
-          "filename": {
-            "type": "string",
-            "title": "Filename"
-          },
+          "filename": { "type": "string", "title": "Filename" },
           "expires_at": {
             "type": "string",
             "format": "date-time",
@@ -2980,42 +2653,24 @@
       },
       "ExportPublic": {
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
           "video_id": {
             "type": "string",
             "format": "uuid",
             "title": "Video Id"
           },
-          "reel_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Reel Id"
-          },
-          "title": {
-            "type": "string",
-            "title": "Title"
-          },
+          "reel_id": { "type": "string", "format": "uuid", "title": "Reel Id" },
+          "title": { "type": "string", "title": "Title" },
           "status": {
             "type": "string",
             "enum": ["queued", "processing", "done", "failed"],
             "title": "Status"
           },
-          "progress": {
-            "type": "number",
-            "title": "Progress"
-          },
+          "progress": { "type": "number", "title": "Progress" },
           "failure_reason": {
             "anyOf": [
-              {
-                "$ref": "#/components/schemas/ExportFailureReason"
-              },
-              {
-                "type": "null"
-              }
+              { "$ref": "#/components/schemas/ExportFailureReason" },
+              { "type": "null" }
             ],
             "description": "Why it failed, for the user (only when status is 'failed')"
           },
@@ -3029,28 +2684,15 @@
             "enum": ["720p", "1080p"],
             "title": "Quality"
           },
-          "width": {
-            "type": "integer",
-            "title": "Width"
-          },
-          "height": {
-            "type": "integer",
-            "title": "Height"
-          },
+          "width": { "type": "integer", "title": "Width" },
+          "height": { "type": "integer", "title": "Height" },
           "duration": {
             "type": "number",
             "title": "Duration",
             "description": "Length in seconds: expected until done, then measured"
           },
           "size_bytes": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
             "title": "Size Bytes",
             "description": "File size once done"
           },
@@ -3101,16 +2743,11 @@
       "ExportsPublic": {
         "properties": {
           "data": {
-            "items": {
-              "$ref": "#/components/schemas/ExportPublic"
-            },
+            "items": { "$ref": "#/components/schemas/ExportPublic" },
             "type": "array",
             "title": "Data"
           },
-          "count": {
-            "type": "integer",
-            "title": "Count"
-          }
+          "count": { "type": "integer", "title": "Count" }
         },
         "type": "object",
         "required": ["data", "count"],
@@ -3129,10 +2766,7 @@
       },
       "FileUrl": {
         "properties": {
-          "url": {
-            "type": "string",
-            "title": "Url"
-          },
+          "url": { "type": "string", "title": "Url" },
           "expires_at": {
             "type": "string",
             "format": "date-time",
@@ -3143,12 +2777,36 @@
         "required": ["url", "expires_at"],
         "title": "FileUrl"
       },
+      "GameFinalScore": {
+        "properties": {
+          "finished": {
+            "type": "boolean",
+            "title": "Finished",
+            "default": true
+          },
+          "near": {
+            "anyOf": [
+              { "type": "integer", "maximum": 30.0, "minimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Near"
+          },
+          "far": {
+            "anyOf": [
+              { "type": "integer", "maximum": 30.0, "minimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Far"
+          }
+        },
+        "type": "object",
+        "title": "GameFinalScore",
+        "description": "How a game ended, by team (near / far: the sides at the match's start), or\nthat it didn't finish (the video's last game only)."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
+            "items": { "$ref": "#/components/schemas/ValidationError" },
             "type": "array",
             "title": "Detail"
           }
@@ -3169,38 +2827,17 @@
             "title": "Database"
           },
           "queued": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
             "title": "Queued",
             "description": "Videos waiting for a worker"
           },
           "processing": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
             "title": "Processing",
             "description": "Videos being processed"
           },
           "oldest_queued_seconds": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
             "title": "Oldest Queued Seconds",
             "description": "How long the oldest queued video has waited (since it was queued or re-queued); null when nothing is queued"
           }
@@ -3210,22 +2847,14 @@
         "title": "Health"
       },
       "Message": {
-        "properties": {
-          "message": {
-            "type": "string",
-            "title": "Message"
-          }
-        },
+        "properties": { "message": { "type": "string", "title": "Message" } },
         "type": "object",
         "required": ["message"],
         "title": "Message"
       },
       "NewPassword": {
         "properties": {
-          "token": {
-            "type": "string",
-            "title": "Token"
-          },
+          "token": { "type": "string", "title": "Token" },
           "new_password": {
             "type": "string",
             "maxLength": 128,
@@ -3243,21 +2872,12 @@
             "items": {
               "anyOf": [
                 {
-                  "prefixItems": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "number"
-                    }
-                  ],
+                  "prefixItems": [{ "type": "number" }, { "type": "number" }],
                   "type": "array",
                   "maxItems": 2,
                   "minItems": 2
                 },
-                {
-                  "$ref": "#/components/schemas/PrivateRally"
-                }
+                { "$ref": "#/components/schemas/PrivateRally" }
               ]
             },
             "type": "array",
@@ -3265,25 +2885,14 @@
             "description": "[start, end] pairs, or objects with confidence / is_maybe"
           },
           "detector_version": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Detector Version",
             "default": "test-fixture"
           },
           "trajectory": {
             "anyOf": [
-              {
-                "$ref": "#/components/schemas/PrivateTrajectory"
-              },
-              {
-                "type": "null"
-              }
+              { "$ref": "#/components/schemas/PrivateTrajectory" },
+              { "type": "null" }
             ]
           },
           "thumbnails": {
@@ -3322,23 +2931,10 @@
       },
       "PrivateRally": {
         "properties": {
-          "start": {
-            "type": "number",
-            "title": "Start"
-          },
-          "end": {
-            "type": "number",
-            "title": "End"
-          },
+          "start": { "type": "number", "title": "Start" },
+          "end": { "type": "number", "title": "End" },
           "confidence": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
             "title": "Confidence"
           },
           "is_maybe": {
@@ -3351,45 +2947,70 @@
         "required": ["start", "end"],
         "title": "PrivateRally"
       },
+      "PrivateScoreMatch": {
+        "properties": {
+          "winners": {
+            "items": {
+              "anyOf": [
+                { "type": "string", "enum": ["near", "far"] },
+                { "type": "null" }
+              ]
+            },
+            "type": "array",
+            "title": "Winners",
+            "description": "Each rally's winner in order (null: not a point)"
+          },
+          "hidden": {
+            "items": { "type": "integer" },
+            "type": "array",
+            "title": "Hidden",
+            "description": "Indexes of points that were played but get no chapter (a missed point: a 30 s gap with two serve set-ups before the next rally)",
+            "default": []
+          },
+          "blind": {
+            "items": { "type": "integer" },
+            "type": "array",
+            "title": "Blind",
+            "description": "Rally numbers (1..) whose serve wasn't seen: the point before them becomes unsure",
+            "default": []
+          },
+          "short": {
+            "items": { "type": "integer" },
+            "type": "array",
+            "title": "Short",
+            "description": "Rally numbers (1..) cut to 1 s with no serve set-up: a 'real rally?' question",
+            "default": []
+          },
+          "stays": {
+            "items": {
+              "type": "string",
+              "enum": ["after_game_1", "after_game_2", "game_3_at_11"]
+            },
+            "type": "array",
+            "title": "Stays",
+            "description": "End changes where the players didn't switch (they do by the rules otherwise): a 'did they switch ends?' question",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": ["winners"],
+        "title": "PrivateScoreMatch"
+      },
       "PrivateTrajectory": {
         "properties": {
-          "fps": {
-            "type": "number",
-            "exclusiveMinimum": 0.0,
-            "title": "Fps"
-          },
+          "fps": { "type": "number", "exclusiveMinimum": 0.0, "title": "Fps" },
           "visible": {
-            "items": {
-              "type": "integer"
-            },
+            "items": { "type": "integer" },
             "type": "array",
             "title": "Visible"
           },
           "x": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
+            "items": { "anyOf": [{ "type": "number" }, { "type": "null" }] },
             "type": "array",
             "title": "X"
           },
           "y": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
+            "items": { "anyOf": [{ "type": "number" }, { "type": "null" }] },
             "type": "array",
             "title": "Y"
           }
@@ -3401,18 +3022,9 @@
       },
       "PrivateUserCreate": {
         "properties": {
-          "email": {
-            "type": "string",
-            "title": "Email"
-          },
-          "password": {
-            "type": "string",
-            "title": "Password"
-          },
-          "full_name": {
-            "type": "string",
-            "title": "Full Name"
-          },
+          "email": { "type": "string", "title": "Email" },
+          "password": { "type": "string", "title": "Password" },
+          "full_name": { "type": "string", "title": "Full Name" },
           "is_verified": {
             "type": "boolean",
             "title": "Is Verified",
@@ -3426,16 +3038,11 @@
       "RalliesPublic": {
         "properties": {
           "data": {
-            "items": {
-              "$ref": "#/components/schemas/RallyPublic"
-            },
+            "items": { "$ref": "#/components/schemas/RallyPublic" },
             "type": "array",
             "title": "Data"
           },
-          "count": {
-            "type": "integer",
-            "title": "Count"
-          }
+          "count": { "type": "integer", "title": "Count" }
         },
         "type": "object",
         "required": ["data", "count"],
@@ -3444,32 +3051,24 @@
       "RallyChange": {
         "properties": {
           "added": {
-            "items": {
-              "$ref": "#/components/schemas/RallyPublic"
-            },
+            "items": { "$ref": "#/components/schemas/RallyPublic" },
             "type": "array",
             "title": "Added"
           },
           "updated": {
-            "items": {
-              "$ref": "#/components/schemas/RallyPublic"
-            },
+            "items": { "$ref": "#/components/schemas/RallyPublic" },
             "type": "array",
             "title": "Updated",
             "description": "Rallies whose start/end changed"
           },
           "deleted": {
-            "items": {
-              "type": "integer"
-            },
+            "items": { "type": "integer" },
             "type": "array",
             "title": "Deleted",
             "description": "Ids of rallies that no longer exist"
           },
           "rallies": {
-            "items": {
-              "$ref": "#/components/schemas/RallyPublic"
-            },
+            "items": { "$ref": "#/components/schemas/RallyPublic" },
             "type": "array",
             "title": "Rallies",
             "description": "All the video's rallies after the change, numbered in time order"
@@ -3483,9 +3082,7 @@
       "RallyMerge": {
         "properties": {
           "rally_ids": {
-            "items": {
-              "type": "integer"
-            },
+            "items": { "type": "integer" },
             "type": "array",
             "maxItems": 2,
             "minItems": 2,
@@ -3499,32 +3096,16 @@
       },
       "RallyPublic": {
         "properties": {
-          "id": {
-            "type": "integer",
-            "title": "Id"
-          },
+          "id": { "type": "integer", "title": "Id" },
           "number": {
             "type": "integer",
             "title": "Number",
             "description": "1, 2, 3... in time order; changes when rallies are added, split, merged or deleted before this one"
           },
-          "start": {
-            "type": "number",
-            "title": "Start"
-          },
-          "end": {
-            "type": "number",
-            "title": "End"
-          },
+          "start": { "type": "number", "title": "Start" },
+          "end": { "type": "number", "title": "End" },
           "confidence": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
             "title": "Confidence",
             "description": "Detector's probability (0-1) that this is a real rally; null for the v1 detector and for rallies the user added"
           },
@@ -3559,16 +3140,8 @@
       },
       "RallyTimes": {
         "properties": {
-          "start": {
-            "type": "number",
-            "minimum": 0.0,
-            "title": "Start"
-          },
-          "end": {
-            "type": "number",
-            "minimum": 0.0,
-            "title": "End"
-          }
+          "start": { "type": "number", "minimum": 0.0, "title": "Start" },
+          "end": { "type": "number", "minimum": 0.0, "title": "End" }
         },
         "type": "object",
         "required": ["start", "end"],
@@ -3583,9 +3156,7 @@
             "minLength": 1,
             "title": "Title"
           },
-          "edit": {
-            "$ref": "#/components/schemas/ReelEdit"
-          }
+          "edit": { "$ref": "#/components/schemas/ReelEdit" }
         },
         "type": "object",
         "required": ["title"],
@@ -3606,9 +3177,7 @@
             "default": "16:9"
           },
           "segments": {
-            "items": {
-              "$ref": "#/components/schemas/Segment"
-            },
+            "items": { "$ref": "#/components/schemas/Segment" },
             "type": "array",
             "maxItems": 200,
             "title": "Segments",
@@ -3618,13 +3187,13 @@
           "overlays": {
             "items": {
               "oneOf": [
-                {
-                  "$ref": "#/components/schemas/TextOverlay"
-                }
+                { "$ref": "#/components/schemas/TextOverlay" },
+                { "$ref": "#/components/schemas/ScoreOverlay" }
               ],
               "discriminator": {
                 "propertyName": "type",
                 "mapping": {
+                  "score": "#/components/schemas/ScoreOverlay",
                   "text": "#/components/schemas/TextOverlay"
                 }
               }
@@ -3632,7 +3201,7 @@
             "type": "array",
             "maxItems": 20,
             "title": "Overlays",
-            "description": "Drawn in list order (later ones on top), each while the reel time is inside [start, end). Types: \"text\". Reserved for later: \"score\" (same timing, position and size fields; no stored content, it shows the score of the scored match at the source time of the segment underneath).",
+            "description": "Drawn in list order (later ones on top), each while the reel time is inside [start, end). Types: \"text\", and \"score\" (the scoreboard, computed at export from the scored match at the source time underneath; one per reel, possibly cut into parts that don't overlap in time).",
             "default": []
           }
         },
@@ -3643,11 +3212,7 @@
       },
       "ReelPublic": {
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
           "video_id": {
             "type": "string",
             "format": "uuid",
@@ -3658,13 +3223,8 @@
             "format": "uuid",
             "title": "Owner Id"
           },
-          "title": {
-            "type": "string",
-            "title": "Title"
-          },
-          "edit": {
-            "$ref": "#/components/schemas/ReelEdit"
-          },
+          "title": { "type": "string", "title": "Title" },
+          "edit": { "$ref": "#/components/schemas/ReelEdit" },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -3696,18 +3256,11 @@
             "minLength": 1,
             "title": "Title"
           },
-          "edit": {
-            "$ref": "#/components/schemas/ReelEdit"
-          },
+          "edit": { "$ref": "#/components/schemas/ReelEdit" },
           "updated_at": {
             "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
             ],
             "title": "Updated At",
             "description": "null: create the reel (the video has none yet). Otherwise the reel's updated_at as you loaded it. If the reel changed since (saved, created or deleted elsewhere), nothing is saved: 409, code reel_changed"
@@ -3726,9 +3279,7 @@
             "minLength": 1,
             "title": "Title"
           },
-          "edit": {
-            "$ref": "#/components/schemas/ReelEdit"
-          },
+          "edit": { "$ref": "#/components/schemas/ReelEdit" },
           "updated_at": {
             "type": "string",
             "format": "date-time",
@@ -3744,20 +3295,534 @@
       "ReelsPublic": {
         "properties": {
           "data": {
-            "items": {
-              "$ref": "#/components/schemas/ReelPublic"
-            },
+            "items": { "$ref": "#/components/schemas/ReelPublic" },
             "type": "array",
             "title": "Data"
           },
-          "count": {
-            "type": "integer",
-            "title": "Count"
-          }
+          "count": { "type": "integer", "title": "Count" }
         },
         "type": "object",
         "required": ["data", "count"],
         "title": "ReelsPublic"
+      },
+      "ScoreAnswerIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "real_rally",
+              "missed_point",
+              "last_point",
+              "switched_ends",
+              "final_scores"
+            ],
+            "title": "Kind"
+          },
+          "rally_id": { "type": "integer", "title": "Rally Id" },
+          "answer": {
+            "type": "string",
+            "enum": [
+              "real",
+              "not_a_point",
+              "yes",
+              "no",
+              "near",
+              "far",
+              "clear"
+            ],
+            "title": "Answer"
+          },
+          "winner": {
+            "anyOf": [
+              { "type": "string", "enum": ["near", "far"] },
+              { "type": "null" }
+            ],
+            "title": "Winner",
+            "description": "missed_point yes only"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["after_game_1", "after_game_2", "game_3_at_11"]
+              },
+              { "type": "null" }
+            ],
+            "title": "Change",
+            "description": "switched_ends only"
+          }
+        },
+        "type": "object",
+        "required": ["kind", "rally_id", "answer"],
+        "title": "ScoreAnswerIn",
+        "description": "real_rally: real | not_a_point. missed_point (rally_id = the rally after the\ngap): yes | no, plus the point's winner if known. last_point: near | far (team).\nswitched_ends: yes | no, with `change` (rally_id: the question's). final_scores:\nclear (removes games_played and final_scores; to correct them, PATCH the video)."
+      },
+      "ScoreAnswers": {
+        "properties": {
+          "answers": {
+            "items": { "$ref": "#/components/schemas/ScoreAnswerIn" },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Answers"
+          }
+        },
+        "type": "object",
+        "required": ["answers"],
+        "title": "ScoreAnswers"
+      },
+      "ScoreEndChange": {
+        "properties": {
+          "change": {
+            "type": "string",
+            "enum": ["after_game_1", "after_game_2", "game_3_at_11"],
+            "title": "Change",
+            "description": "after_game_1 | after_game_2 | game_3_at_11 (in game 3 at 11)"
+          },
+          "at_rally_id": {
+            "type": "integer",
+            "title": "At Rally Id",
+            "description": "The first rally played after it"
+          },
+          "switched": { "type": "boolean", "title": "Switched" },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence",
+            "description": "Decoder's probability of this choice"
+          },
+          "decided_by": {
+            "type": "string",
+            "enum": ["decoder", "user", "setting"],
+            "title": "Decided By",
+            "description": "user: the quick check's answer for this change; setting: the match's players_switch_ends"
+          }
+        },
+        "type": "object",
+        "required": [
+          "change",
+          "at_rally_id",
+          "switched",
+          "confidence",
+          "decided_by"
+        ],
+        "title": "ScoreEndChange",
+        "description": "Did the players change ends here? The rules say yes; casual players often\ndon't, so the decoder chooses from the serves after it."
+      },
+      "ScoreGame": {
+        "properties": {
+          "game": { "type": "integer", "title": "Game" },
+          "near": { "type": "integer", "title": "Near" },
+          "far": { "type": "integer", "title": "Far" },
+          "finished": { "type": "boolean", "title": "Finished" },
+          "winner": {
+            "anyOf": [
+              { "type": "string", "enum": ["near", "far"] },
+              { "type": "null" }
+            ],
+            "title": "Winner"
+          }
+        },
+        "type": "object",
+        "required": ["game", "near", "far", "finished", "winner"],
+        "title": "ScoreGame"
+      },
+      "ScoreMissedPoint": {
+        "properties": {
+          "before_rally_id": { "type": "integer", "title": "Before Rally Id" },
+          "after_rally_id": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "After Rally Id",
+            "description": "Rally before the gap"
+          },
+          "winner": {
+            "anyOf": [
+              { "type": "string", "enum": ["near", "far"] },
+              { "type": "null" }
+            ],
+            "title": "Winner",
+            "description": "Null: unknown (it still counts)"
+          },
+          "winner_side": {
+            "anyOf": [
+              { "type": "string", "enum": ["near", "far"] },
+              { "type": "null" }
+            ],
+            "title": "Winner Side"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed",
+            "description": "The user said there was a point here"
+          },
+          "score": {
+            "$ref": "#/components/schemas/ScoreState",
+            "description": "Score after this point"
+          }
+        },
+        "type": "object",
+        "required": [
+          "before_rally_id",
+          "after_rally_id",
+          "winner",
+          "winner_side",
+          "confirmed",
+          "score"
+        ],
+        "title": "ScoreMissedPoint",
+        "description": "A point with no chapter: the detector missed the rally, but the serves (or the\nuser) say it was played, in the gap before rally before_rally_id."
+      },
+      "ScoreOverlay": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "description": "Chosen by the app, unique within the reel; kept as is"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Start",
+            "description": "Seconds of REEL time (the reel's own timeline: segments one after another, slow-mo counted double), stored to 0.1 s"
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "End",
+            "description": "Reel seconds, at least 0.3 s after start. Clamped to the reel's length when saved"
+          },
+          "x": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X",
+            "description": "Centre, as a fraction of the output frame's width"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y",
+            "description": "Centre, as a fraction of the output frame's height"
+          },
+          "size": {
+            "type": "number",
+            "maximum": 0.15,
+            "minimum": 0.03,
+            "title": "Size",
+            "description": "Text height (font size, CSS font-size) as a fraction of the output frame's height",
+            "default": 0.06
+          },
+          "type": { "type": "string", "const": "score", "title": "Type" }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["id", "start", "end", "x", "y", "type"],
+        "title": "ScoreOverlay",
+        "description": "The match's scoreboard (names, games, points, serving dot), drawn in the style\nof the app's scoreboard. No stored content: the export computes it when it\nrenders, from the video's score at the SOURCE time of the footage underneath:\nduring a rally the score going into that point, after the rally's end the score\nafter it (like a TV broadcast); outside a rally or after the match, the last score\nbefore; nothing before the match's first rally. One scoreboard per reel: it can\nbe cut into several parts (several \"score\" overlays), which mustn't overlap in\ntime. `size` is the scoreboard's font size (the app's 12 px board)."
+      },
+      "ScorePublic": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["off", "needs_bounds", "needs_check", "ready"],
+            "title": "Status"
+          },
+          "near_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Near Name"
+          },
+          "far_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Far Name"
+          },
+          "first_server": {
+            "anyOf": [
+              { "type": "string", "enum": ["near", "far"] },
+              { "type": "null" }
+            ],
+            "title": "First Server",
+            "description": "Decoded first server"
+          },
+          "rallies": {
+            "items": { "$ref": "#/components/schemas/ScoreRally" },
+            "type": "array",
+            "title": "Rallies",
+            "description": "The match's rallies, in time order"
+          },
+          "missed_points": {
+            "items": { "$ref": "#/components/schemas/ScoreMissedPoint" },
+            "type": "array",
+            "title": "Missed Points"
+          },
+          "games": {
+            "items": { "$ref": "#/components/schemas/ScoreGame" },
+            "type": "array",
+            "title": "Games"
+          },
+          "end_changes": {
+            "items": { "$ref": "#/components/schemas/ScoreEndChange" },
+            "type": "array",
+            "title": "End Changes",
+            "description": "Where the players changed ends (or didn't), in time order"
+          },
+          "facts": {
+            "type": "string",
+            "enum": ["none", "used", "ignored"],
+            "title": "Facts",
+            "description": "The match facts (games_played, final_scores): used as constraints, or ignored because no score fits them (a final_scores question asks the user to check them)"
+          },
+          "questions": {
+            "type": "integer",
+            "title": "Questions",
+            "description": "Questions still open (GET /score/questions)"
+          },
+          "evidence": {
+            "type": "string",
+            "enum": ["ready", "pending", "failed"],
+            "title": "Evidence",
+            "description": "pending: serves are still being read for some rallies (the score updates by itself when done); failed: reading them failed"
+          },
+          "evidence_missing": {
+            "type": "integer",
+            "title": "Evidence Missing",
+            "description": "In-match rallies whose serve hasn't been read (yet)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "near_name",
+          "far_name",
+          "first_server",
+          "rallies",
+          "missed_points",
+          "games",
+          "end_changes",
+          "facts",
+          "questions",
+          "evidence",
+          "evidence_missing"
+        ],
+        "title": "ScorePublic"
+      },
+      "ScoreQuestion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Stable while the question is open, e.g. real_rally:12"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "real_rally",
+              "missed_point",
+              "last_point",
+              "switched_ends",
+              "final_scores"
+            ],
+            "title": "Kind"
+          },
+          "rally_id": {
+            "type": "integer",
+            "title": "Rally Id",
+            "description": "The rally asked about; for missed_point the rally after the gap"
+          },
+          "rally_number": { "type": "integer", "title": "Rally Number" },
+          "previous_rally_id": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Previous Rally Id",
+            "description": "missed_point: the rally before the gap"
+          },
+          "loop_start": {
+            "type": "number",
+            "title": "Loop Start",
+            "description": "Seconds: play this stretch in a loop"
+          },
+          "loop_end": { "type": "number", "title": "Loop End" },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "Why we ask, e.g. \"Only 1.2 seconds long\""
+          },
+          "probability": {
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
+            "title": "Probability",
+            "description": "real_rally: P(not a point); missed_point: P(a missed point); switched_ends: P(they switched)"
+          },
+          "team_sides": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": ["near", "far"]
+            },
+            "propertyNames": { "enum": ["near", "far"] },
+            "type": "object",
+            "title": "Team Sides",
+            "description": "Where each team stands during the rally asked about"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["after_game_1", "after_game_2", "game_3_at_11"]
+              },
+              { "type": "null" }
+            ],
+            "title": "Change",
+            "description": "switched_ends: which one (\"Did the players switch ends after game 1?\"); rally_id is the first rally played after it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "rally_id",
+          "rally_number",
+          "loop_start",
+          "loop_end",
+          "reason",
+          "team_sides"
+        ],
+        "title": "ScoreQuestion"
+      },
+      "ScoreQuestions": {
+        "properties": {
+          "data": {
+            "items": { "$ref": "#/components/schemas/ScoreQuestion" },
+            "type": "array",
+            "title": "Data"
+          },
+          "count": { "type": "integer", "title": "Count" }
+        },
+        "type": "object",
+        "required": ["data", "count"],
+        "title": "ScoreQuestions"
+      },
+      "ScoreRally": {
+        "properties": {
+          "rally_id": { "type": "integer", "title": "Rally Id" },
+          "number": {
+            "type": "integer",
+            "title": "Number",
+            "description": "The rally's number in the video (1, 2, ...)"
+          },
+          "start": { "type": "number", "title": "Start" },
+          "end": { "type": "number", "title": "End" },
+          "counts": {
+            "type": "boolean",
+            "title": "Counts",
+            "description": "A point (false: let, warm-up, not a rally)"
+          },
+          "winner": {
+            "anyOf": [
+              { "type": "string", "enum": ["near", "far"] },
+              { "type": "null" }
+            ],
+            "title": "Winner",
+            "description": "Team that won it; null if not a point"
+          },
+          "winner_side": {
+            "anyOf": [
+              { "type": "string", "enum": ["near", "far"] },
+              { "type": "null" }
+            ],
+            "title": "Winner Side",
+            "description": "Where the winner stood during this rally (teams change ends)"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence",
+            "description": "Decoder's probability of this outcome"
+          },
+          "unsure": {
+            "type": "boolean",
+            "title": "Unsure",
+            "description": "Below SCORE_UNSURE_BELOW: show it as one to check (flip it if wrong)"
+          },
+          "decided_by": {
+            "type": "string",
+            "enum": ["decoder", "user"],
+            "title": "Decided By",
+            "description": "user: the user said who won it or whether it counts"
+          },
+          "score": {
+            "$ref": "#/components/schemas/ScoreState",
+            "description": "Score after this rally"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rally_id",
+          "number",
+          "start",
+          "end",
+          "counts",
+          "winner",
+          "winner_side",
+          "confidence",
+          "unsure",
+          "decided_by",
+          "score"
+        ],
+        "title": "ScoreRally"
+      },
+      "ScoreState": {
+        "properties": {
+          "game": {
+            "type": "integer",
+            "title": "Game",
+            "description": "Game it was played in (1-3)"
+          },
+          "near": {
+            "type": "integer",
+            "title": "Near",
+            "description": "Points of the near team (near_name) in that game"
+          },
+          "far": {
+            "type": "integer",
+            "title": "Far",
+            "description": "Points of the far team (far_name)"
+          },
+          "games_near": {
+            "type": "integer",
+            "title": "Games Near",
+            "description": "Games won by the near team, after it"
+          },
+          "games_far": { "type": "integer", "title": "Games Far" },
+          "server": {
+            "anyOf": [
+              { "type": "string", "enum": ["near", "far"] },
+              { "type": "null" }
+            ],
+            "title": "Server",
+            "description": "Serves next; null once the match is over"
+          },
+          "game_end": {
+            "type": "boolean",
+            "title": "Game End",
+            "description": "This point won the game"
+          },
+          "match_end": {
+            "type": "boolean",
+            "title": "Match End",
+            "description": "This point won the match"
+          }
+        },
+        "type": "object",
+        "required": [
+          "game",
+          "near",
+          "far",
+          "games_near",
+          "games_far",
+          "server",
+          "game_end",
+          "match_end"
+        ],
+        "title": "ScoreState",
+        "description": "The score right after a rally (or missed point)."
       },
       "Segment": {
         "properties": {
@@ -3787,14 +3852,7 @@
             "default": false
           },
           "rally_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
             "title": "Rally Id",
             "description": "Label only: the rally this footage shows; null for footage from outside the rallies, and for a rally that was deleted since. Never changes what plays."
           }
@@ -3848,11 +3906,7 @@
             "description": "Text height (font size, CSS font-size) as a fraction of the output frame's height",
             "default": 0.06
           },
-          "type": {
-            "type": "string",
-            "const": "text",
-            "title": "Type"
-          },
+          "type": { "type": "string", "const": "text", "title": "Type" },
           "text": {
             "type": "string",
             "maxLength": 80,
@@ -3868,14 +3922,9 @@
       },
       "ThumbnailUrls": {
         "properties": {
-          "index_url": {
-            "type": "string",
-            "title": "Index Url"
-          },
+          "index_url": { "type": "string", "title": "Index Url" },
           "sheet_urls": {
-            "items": {
-              "type": "string"
-            },
+            "items": { "type": "string" },
             "type": "array",
             "title": "Sheet Urls",
             "description": "In the order of the index's `sheets`"
@@ -3893,10 +3942,7 @@
       },
       "Token": {
         "properties": {
-          "access_token": {
-            "type": "string",
-            "title": "Access Token"
-          },
+          "access_token": { "type": "string", "title": "Access Token" },
           "token_type": {
             "type": "string",
             "title": "Token Type",
@@ -3925,26 +3971,12 @@
             "description": "Shuttle seen in this frame"
           },
           "x": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
             "title": "X",
             "description": "Fraction of the frame width; null if not seen"
           },
           "y": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
             "title": "Y",
             "description": "Fraction of the frame height; null if not seen"
           }
@@ -3955,22 +3987,11 @@
       },
       "TrajectoryPublic": {
         "properties": {
-          "fps": {
-            "type": "number",
-            "title": "Fps"
-          },
-          "start": {
-            "type": "number",
-            "title": "Start"
-          },
-          "end": {
-            "type": "number",
-            "title": "End"
-          },
+          "fps": { "type": "number", "title": "Fps" },
+          "start": { "type": "number", "title": "Start" },
+          "end": { "type": "number", "title": "End" },
           "points": {
-            "items": {
-              "$ref": "#/components/schemas/TrajectoryPoint"
-            },
+            "items": { "$ref": "#/components/schemas/TrajectoryPoint" },
             "type": "array",
             "title": "Points",
             "description": "Every frame between start and end, in order"
@@ -4019,13 +4040,8 @@
           },
           "full_name": {
             "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 255
-              },
-              {
-                "type": "null"
-              }
+              { "type": "string", "maxLength": 255 },
+              { "type": "null" }
             ],
             "title": "Full Name"
           },
@@ -4060,30 +4076,16 @@
           },
           "full_name": {
             "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 255
-              },
-              {
-                "type": "null"
-              }
+              { "type": "string", "maxLength": 255 },
+              { "type": "null" }
             ],
             "title": "Full Name"
           },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
           "created_at": {
             "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
             ],
             "title": "Created At"
           }
@@ -4108,13 +4110,8 @@
           },
           "full_name": {
             "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 255
-              },
-              {
-                "type": "null"
-              }
+              { "type": "string", "maxLength": 255 },
+              { "type": "null" }
             ],
             "title": "Full Name"
           }
@@ -4127,61 +4124,30 @@
         "properties": {
           "email": {
             "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 255,
-                "format": "email"
-              },
-              {
-                "type": "null"
-              }
+              { "type": "string", "maxLength": 255, "format": "email" },
+              { "type": "null" }
             ],
             "title": "Email"
           },
           "is_active": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "boolean" }, { "type": "null" }],
             "title": "Is Active"
           },
           "is_superuser": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "boolean" }, { "type": "null" }],
             "title": "Is Superuser"
           },
           "full_name": {
             "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 255
-              },
-              {
-                "type": "null"
-              }
+              { "type": "string", "maxLength": 255 },
+              { "type": "null" }
             ],
             "title": "Full Name"
           },
           "password": {
             "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 128,
-                "minLength": 8
-              },
-              {
-                "type": "null"
-              }
+              { "type": "string", "maxLength": 128, "minLength": 8 },
+              { "type": "null" }
             ],
             "title": "Password"
           }
@@ -4193,26 +4159,15 @@
         "properties": {
           "full_name": {
             "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 255
-              },
-              {
-                "type": "null"
-              }
+              { "type": "string", "maxLength": 255 },
+              { "type": "null" }
             ],
             "title": "Full Name"
           },
           "email": {
             "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 255,
-                "format": "email"
-              },
-              {
-                "type": "null"
-              }
+              { "type": "string", "maxLength": 255, "format": "email" },
+              { "type": "null" }
             ],
             "title": "Email"
           }
@@ -4223,16 +4178,11 @@
       "UsersPublic": {
         "properties": {
           "data": {
-            "items": {
-              "$ref": "#/components/schemas/UserPublic"
-            },
+            "items": { "$ref": "#/components/schemas/UserPublic" },
             "type": "array",
             "title": "Data"
           },
-          "count": {
-            "type": "integer",
-            "title": "Count"
-          }
+          "count": { "type": "integer", "title": "Count" }
         },
         "type": "object",
         "required": ["data", "count"],
@@ -4241,34 +4191,14 @@
       "ValidationError": {
         "properties": {
           "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
+            "items": { "anyOf": [{ "type": "string" }, { "type": "integer" }] },
             "type": "array",
             "title": "Location"
           },
-          "msg": {
-            "type": "string",
-            "title": "Message"
-          },
-          "type": {
-            "type": "string",
-            "title": "Error Type"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
-          }
+          "msg": { "type": "string", "title": "Message" },
+          "type": { "type": "string", "title": "Error Type" },
+          "input": { "title": "Input" },
+          "ctx": { "type": "object", "title": "Context" }
         },
         "type": "object",
         "required": ["loc", "msg", "type"],
@@ -4276,82 +4206,40 @@
       },
       "VideoPublic": {
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
           "owner_id": {
             "type": "string",
             "format": "uuid",
             "title": "Owner Id"
           },
-          "filename": {
-            "type": "string",
-            "title": "Filename"
-          },
+          "filename": { "type": "string", "title": "Filename" },
           "status": {
             "type": "string",
             "enum": ["uploaded", "queued", "processing", "done", "failed"],
             "title": "Status"
           },
-          "progress": {
-            "type": "number",
-            "title": "Progress"
-          },
+          "progress": { "type": "number", "title": "Progress" },
           "failure_reason": {
             "anyOf": [
-              {
-                "$ref": "#/components/schemas/FailureReason"
-              },
-              {
-                "type": "null"
-              }
+              { "$ref": "#/components/schemas/FailureReason" },
+              { "type": "null" }
             ],
             "description": "Why it failed, for the user (only when status is 'failed')"
           },
           "duration": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
             "title": "Duration"
           },
           "fps": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
             "title": "Fps"
           },
           "width": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
             "title": "Width"
           },
           "height": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
             "title": "Height"
           },
           "court_corners": {
@@ -4359,16 +4247,8 @@
               {
                 "items": {
                   "prefixItems": [
-                    {
-                      "type": "number",
-                      "maximum": 1.3,
-                      "minimum": -0.3
-                    },
-                    {
-                      "type": "number",
-                      "maximum": 1.3,
-                      "minimum": -0.3
-                    }
+                    { "type": "number", "maximum": 1.3, "minimum": -0.3 },
+                    { "type": "number", "maximum": 1.3, "minimum": -0.3 }
                   ],
                   "type": "array",
                   "maxItems": 2,
@@ -4376,23 +4256,84 @@
                 },
                 "type": "array"
               },
-              {
-                "type": "null"
-              }
+              { "type": "null" }
             ],
             "title": "Court Corners"
           },
           "detector_version": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Detector Version",
             "description": "Detector that made the rallies, e.g. 'v1' or 'v1.1-2026-11' (null until processed). Re-analyzing uses the current detector."
+          },
+          "match_type": {
+            "type": "string",
+            "enum": ["singles", "doubles", "unknown"],
+            "title": "Match Type",
+            "description": "Scoring is only available for doubles"
+          },
+          "near_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Near Name",
+            "description": "The team on the near side (closest to the camera) when the match starts; it keeps this name after changing ends"
+          },
+          "far_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Far Name",
+            "description": "The team on the far side at the start"
+          },
+          "first_server": {
+            "type": "string",
+            "enum": ["near", "far", "unknown"],
+            "title": "First Server",
+            "description": "Which team served first (named by its side at the start)"
+          },
+          "track_score": {
+            "type": "boolean",
+            "title": "Track Score",
+            "description": "Work out who won each point"
+          },
+          "match_start_rally_id": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Match Start Rally Id",
+            "description": "First rally of the match (null: not confirmed yet)"
+          },
+          "match_end_rally_id": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Match End Rally Id",
+            "description": "Last rally of the match"
+          },
+          "score_status": {
+            "type": "string",
+            "enum": ["off", "needs_bounds", "needs_check", "ready"],
+            "title": "Score Status",
+            "description": "off (not tracking) | needs_bounds (confirm the match's first and last rally) | needs_check (questions to answer: GET /score/questions) | ready"
+          },
+          "players_switch_ends": {
+            "type": "string",
+            "enum": ["yes", "no", "unsure"],
+            "title": "Players Switch Ends",
+            "description": "\"Do you switch ends between games?\" yes: every end change is a switch, no: none is, unsure: worked out from the serves"
+          },
+          "games_played": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Games Played",
+            "description": "Games in the video (null: not sure)"
+          },
+          "final_scores": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/GameFinalScore" },
+                    { "type": "null" }
+                  ]
+                },
+                "type": "array"
+              },
+              { "type": "null" }
+            ],
+            "title": "Final Scores",
+            "description": "Per game (1, 2, 3): its final score by team, finished false for a last game that didn't finish, null if not remembered"
           },
           "created_at": {
             "type": "string",
@@ -4441,6 +4382,17 @@
           "height",
           "court_corners",
           "detector_version",
+          "match_type",
+          "near_name",
+          "far_name",
+          "first_server",
+          "track_score",
+          "match_start_rally_id",
+          "match_end_rally_id",
+          "score_status",
+          "players_switch_ends",
+          "games_played",
+          "final_scores",
           "created_at",
           "updated_at",
           "rally_count",
@@ -4450,33 +4402,121 @@
         ],
         "title": "VideoPublic"
       },
+      "VideoUpdate": {
+        "properties": {
+          "match_type": {
+            "anyOf": [
+              { "type": "string", "enum": ["singles", "doubles", "unknown"] },
+              { "type": "null" }
+            ],
+            "title": "Match Type"
+          },
+          "near_name": {
+            "anyOf": [
+              { "type": "string", "maxLength": 60 },
+              { "type": "null" }
+            ],
+            "title": "Near Name"
+          },
+          "far_name": {
+            "anyOf": [
+              { "type": "string", "maxLength": 60 },
+              { "type": "null" }
+            ],
+            "title": "Far Name"
+          },
+          "first_server": {
+            "anyOf": [
+              { "type": "string", "enum": ["near", "far", "unknown"] },
+              { "type": "null" }
+            ],
+            "title": "First Server"
+          },
+          "track_score": {
+            "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+            "title": "Track Score"
+          },
+          "match_start_rally_id": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Match Start Rally Id",
+            "description": "First rally of the match; null clears it"
+          },
+          "match_end_rally_id": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Match End Rally Id",
+            "description": "Last rally of the match; null clears it"
+          },
+          "players_switch_ends": {
+            "anyOf": [
+              { "type": "string", "enum": ["yes", "no", "unsure"] },
+              { "type": "null" }
+            ],
+            "title": "Players Switch Ends"
+          },
+          "games_played": {
+            "anyOf": [
+              { "type": "integer", "maximum": 3.0, "minimum": 1.0 },
+              { "type": "null" }
+            ],
+            "title": "Games Played",
+            "description": "null: not sure"
+          },
+          "final_scores": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/GameFinalScore" },
+                    { "type": "null" }
+                  ]
+                },
+                "type": "array",
+                "maxItems": 3
+              },
+              { "type": "null" }
+            ],
+            "title": "Final Scores",
+            "description": "Game 1, 2, 3 in order; null items: not remembered; only the last may be finished: false"
+          }
+        },
+        "type": "object",
+        "title": "VideoUpdate",
+        "description": "PATCH /videos/{id}: only the fields sent change. Score tracking needs doubles."
+      },
       "VideosPublic": {
         "properties": {
           "data": {
-            "items": {
-              "$ref": "#/components/schemas/VideoPublic"
-            },
+            "items": { "$ref": "#/components/schemas/VideoPublic" },
             "type": "array",
             "title": "Data"
           },
-          "count": {
-            "type": "integer",
-            "title": "Count"
-          }
+          "count": { "type": "integer", "title": "Count" }
         },
         "type": "object",
         "required": ["data", "count"],
         "title": "VideosPublic"
+      },
+      "WinnerOverride": {
+        "properties": {
+          "winner": {
+            "anyOf": [
+              { "type": "string", "enum": ["near", "far"] },
+              { "type": "null" }
+            ],
+            "title": "Winner",
+            "description": "The team that won this rally (it then counts as a point); null gives the decision back to the decoder"
+          }
+        },
+        "type": "object",
+        "required": ["winner"],
+        "title": "WinnerOverride"
       }
     },
     "securitySchemes": {
       "OAuth2PasswordBearer": {
         "type": "oauth2",
         "flows": {
-          "password": {
-            "scopes": {},
-            "tokenUrl": "/api/v1/login/access-token"
-          }
+          "password": { "scopes": {}, "tokenUrl": "/api/v1/login/access-token" }
         }
       }
     }

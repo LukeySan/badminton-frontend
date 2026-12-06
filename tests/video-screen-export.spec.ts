@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test"
-
+import { apiFetch } from "./utils/http"
 import { createUser } from "./utils/privateApi"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser } from "./utils/user"
@@ -24,6 +24,9 @@ import {
 // worker is needed. A running local worker may render them first: that's fine, the
 // fixtures set the state each step needs.
 // Runs at phone width in Chromium, desktop WebKit and the iPhone project.
+
+/** Renders MP4s (ffmpeg in the request): its own project, one at a time (playwright.config.ts). */
+const RENDER = { tag: "@render" }
 
 test.use({
   storageState: { cookies: [], origins: [] },
@@ -72,7 +75,7 @@ async function setUp(page: Page, { reel = true } = {}) {
 
 /** POST /videos/{id}/reel/exports, as the sheet's Export button does. */
 async function startExport(token: string, videoId: string) {
-  const response = await fetch(`${API}/videos/${videoId}/reel/exports`, {
+  const response = await apiFetch(`${API}/videos/${videoId}/reel/exports`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -122,178 +125,192 @@ test("nothing picked: Export is off, with the reason", async ({ page }) => {
   expect(box.width).toBeLessThanOrEqual(390)
 })
 
-test("start an export: progress in the sheet and on the button; later edits don't change it", async ({
-  page,
-}) => {
-  const { token, videoId } = await setUp(page)
-  await page.goto(`/videos/${videoId}?mode=edit`)
-  await openSheet(page)
-  await expect(sheet(page)).toContainText(
-    "It plays what Edit plays: your clips in their order",
-  )
-  await expect(fact(page, "Length")).toContainText("0:05")
-  await expect(fact(page, "Clips")).toContainText("2")
-  await expect(fact(page, "Format")).toContainText("16:9")
-  // 720p; the 320×180 clip can't do 1080p
-  const quality = sheet(page).getByRole("radiogroup", { name: "Quality" })
-  await expect(quality.getByRole("radio", { name: "720p" })).toBeChecked()
-  await expect(quality.getByRole("radio", { name: "1080p" })).toBeDisabled()
-  await expect(
-    sheet(page).getByText("1080p needs a 1080p recording"),
-  ).toBeVisible()
+test(
+  "start an export: progress in the sheet and on the button; later edits don't change it",
+  RENDER,
+  async ({ page }) => {
+    const { token, videoId } = await setUp(page)
+    await page.goto(`/videos/${videoId}?mode=edit`)
+    await openSheet(page)
+    await expect(sheet(page)).toContainText(
+      "It plays what Edit plays: your clips in their order",
+    )
+    await expect(fact(page, "Length")).toContainText("0:05")
+    await expect(fact(page, "Clips")).toContainText("2")
+    await expect(fact(page, "Format")).toContainText("16:9")
+    // 720p; the 320×180 clip can't do 1080p
+    const quality = sheet(page).getByRole("radiogroup", { name: "Quality" })
+    await expect(quality.getByRole("radio", { name: "720p" })).toBeChecked()
+    await expect(quality.getByRole("radio", { name: "1080p" })).toBeDisabled()
+    await expect(
+      sheet(page).getByText("1080p needs a 1080p recording"),
+    ).toBeVisible()
 
-  await sheet(page).getByRole("button", { name: "Export", exact: true }).click()
-  await expect(items(page)).toHaveCount(1)
-  await expect(items(page).first()).toContainText("0:05 · 720p · 16:9")
-  await expect(items(page).first()).toContainText("Exported from your edit at")
-  // One at a time
-  await expect(
-    sheet(page).getByText("One export at a time: wait for this one to finish."),
-  ).toBeVisible()
-  const [created] = await readExports(token, videoId)
-  await setExportState(created.id, { status: "processing", progress: 0.42 })
-  await expect(items(page).first()).toContainText("Exporting… 42%")
+    await sheet(page)
+      .getByRole("button", { name: "Export", exact: true })
+      .click()
+    await expect(items(page)).toHaveCount(1)
+    await expect(items(page).first()).toContainText("0:05 · 720p · 16:9")
+    await expect(items(page).first()).toContainText(
+      "Exported from your edit at",
+    )
+    // One at a time
+    await expect(
+      sheet(page).getByText(
+        "One export at a time: wait for this one to finish.",
+      ),
+    ).toBeVisible()
+    const [created] = await readExports(token, videoId)
+    await setExportState(created.id, { status: "processing", progress: 0.42 })
+    await expect(items(page).first()).toContainText("Exporting… 42%")
 
-  // Closed: the button shows the progress, and editing goes on
-  await page.keyboard.press("Escape")
-  await expect(sheet(page)).toHaveCount(0)
-  await expect(page.getByTestId("export-badge")).toHaveText("42%")
-  await page.getByRole("radio", { name: "Highlights" }).click()
-  await page
-    .getByRole("checkbox", { name: "Rally 2 in the reel" })
-    .locator("..")
-    .click()
-  await expect(page.getByText("1 picked")).toBeVisible()
+    // Closed: the button shows the progress, and editing goes on
+    await page.keyboard.press("Escape")
+    await expect(sheet(page)).toHaveCount(0)
+    await expect(page.getByTestId("export-badge")).toHaveText("42%")
+    await page.getByRole("radio", { name: "Highlights" }).click()
+    await page
+      .getByRole("checkbox", { name: "Rally 2 in the reel" })
+      .locator("..")
+      .click()
+    await expect(page.getByText("1 picked")).toBeVisible()
 
-  // Done (a real MP4): a toast, the badge goes, the sheet shows it
-  await renderExport(created.id)
-  await expect(page.getByText("Your highlight is ready")).toBeVisible({
-    timeout: 10_000,
-  })
-  await expect(page.getByTestId("export-badge")).toHaveCount(0)
-  await toastButton(page, "Show").click()
-  await expect(sheet(page).getByTestId("export-preview")).toBeVisible()
-  // The new edit has one clip; the finished export is still the old one
-  await expect(fact(page, "Clips")).toContainText("1")
-  await expect(items(page).first()).toContainText("0:05 · 720p · 16:9")
-  await expect(items(page).first()).toContainText("Available until")
-})
+    // Done (a real MP4): a toast, the badge goes, the sheet shows it
+    await renderExport(created.id)
+    await expect(page.getByText("Your highlight is ready")).toBeVisible({
+      timeout: 10_000,
+    })
+    await expect(page.getByTestId("export-badge")).toHaveCount(0)
+    await toastButton(page, "Show").click()
+    await expect(sheet(page).getByTestId("export-preview")).toBeVisible()
+    // The new edit has one clip; the finished export is still the old one
+    await expect(fact(page, "Clips")).toContainText("1")
+    await expect(items(page).first()).toContainText("0:05 · 720p · 16:9")
+    await expect(items(page).first()).toContainText("Available until")
+  },
+)
 
 for (const theme of ["dark", "light"] as const) {
-  test(`done: preview, Download, Share (Web Share API or Download), delete (${theme})`, async ({
-    page,
-  }) => {
-    await page.addInitScript((t) => {
-      localStorage.setItem("vite-ui-theme", t)
-    }, theme)
-    const { token, videoId } = await setUp(page)
-    const exportId = await startExport(token, videoId)
-    await renderExport(exportId)
-    await page.goto(`/videos/${videoId}`)
-    await openSheet(page)
+  test(
+    `done: preview, Download, Share (Web Share API or Download), delete (${theme})`,
+    RENDER,
+    async ({ page }) => {
+      await page.addInitScript((t) => {
+        localStorage.setItem("vite-ui-theme", t)
+      }, theme)
+      const { token, videoId } = await setUp(page)
+      const exportId = await startExport(token, videoId)
+      await renderExport(exportId)
+      await page.goto(`/videos/${videoId}`)
+      await openSheet(page)
 
-    const preview = sheet(page).getByTestId("export-preview")
-    await expect(preview).toBeVisible()
-    await expect
-      .poll(() =>
-        preview.evaluate(
-          (v: HTMLVideoElement) => v.readyState >= 1 && v.duration,
-        ),
+      const preview = sheet(page).getByTestId("export-preview")
+      await expect(preview).toBeVisible()
+      await expect
+        .poll(() =>
+          preview.evaluate(
+            (v: HTMLVideoElement) => v.readyState >= 1 && v.duration,
+          ),
+        )
+        .toBeGreaterThan(5)
+      // Named after the reel ("Test highlights")
+      const filename = "test-highlights.mp4"
+      const share = sheet(page).getByRole("button", { name: "Share" })
+      const download = sheet(page).getByRole("button", { name: "Download" })
+
+      // Download
+      const downloaded = page.waitForEvent("download")
+      await download.click()
+      expect((await downloaded).suggestedFilename()).toBe(filename)
+
+      // Share where the browser can share files: the MP4 itself
+      await page.evaluate(() => {
+        const w = window as unknown as { shared?: [string, string, number][] }
+        Object.defineProperty(navigator, "canShare", {
+          configurable: true,
+          value: () => true,
+        })
+        Object.defineProperty(navigator, "share", {
+          configurable: true,
+          value: async (data: ShareData) => {
+            w.shared = (data.files ?? []).map((f) => [f.name, f.type, f.size])
+          },
+        })
+      })
+      await share.click()
+      const shared = await page.waitForFunction(
+        () => (window as unknown as { shared?: unknown }).shared,
       )
-      .toBeGreaterThan(5)
-    // Named after the reel ("Test highlights")
-    const filename = "test-highlights.mp4"
-    const share = sheet(page).getByRole("button", { name: "Share" })
-    const download = sheet(page).getByRole("button", { name: "Download" })
+      const [[sharedName, type, size]] = (await shared.jsonValue()) as [
+        string,
+        string,
+        number,
+      ][]
+      expect(sharedName).toBe(filename)
+      expect(type).toBe("video/mp4")
+      expect(size).toBeGreaterThan(1000)
 
-    // Download
-    const downloaded = page.waitForEvent("download")
-    await download.click()
-    expect((await downloaded).suggestedFilename()).toBe(filename)
-
-    // Share where the browser can share files: the MP4 itself
-    await page.evaluate(() => {
-      const w = window as unknown as { shared?: [string, string, number][] }
-      Object.defineProperty(navigator, "canShare", {
-        configurable: true,
-        value: () => true,
+      // Without file sharing (most desktop browsers): Share downloads instead
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "canShare", {
+          configurable: true,
+          value: undefined,
+        })
       })
-      Object.defineProperty(navigator, "share", {
-        configurable: true,
-        value: async (data: ShareData) => {
-          w.shared = (data.files ?? []).map((f) => [f.name, f.type, f.size])
-        },
-      })
-    })
-    await share.click()
-    const shared = await page.waitForFunction(
-      () => (window as unknown as { shared?: unknown }).shared,
-    )
-    const [[sharedName, type, size]] = (await shared.jsonValue()) as [
-      string,
-      string,
-      number,
-    ][]
-    expect(sharedName).toBe(filename)
-    expect(type).toBe("video/mp4")
-    expect(size).toBeGreaterThan(1000)
+      const fallback = page.waitForEvent("download")
+      await share.click()
+      expect((await fallback).suggestedFilename()).toBe(filename)
 
-    // Without file sharing (most desktop browsers): Share downloads instead
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, "canShare", {
-        configurable: true,
-        value: undefined,
-      })
-    })
-    const fallback = page.waitForEvent("download")
-    await share.click()
-    expect((await fallback).suggestedFilename()).toBe(filename)
-
-    // Delete, after a confirming second tap
-    await sheet(page)
-      .getByRole("button", { name: "Delete this export" })
-      .click()
-    await sheet(page)
-      .getByRole("button", { name: "Confirm: delete this export" })
-      .click()
-    await expect(page.getByText("Export deleted")).toBeVisible()
-    await expect(sheet(page).getByText("Your exports")).toHaveCount(0)
-    await expect.poll(() => readExports(token, videoId)).toEqual([])
-  })
+      // Delete, after a confirming second tap
+      await sheet(page)
+        .getByRole("button", { name: "Delete this export" })
+        .click()
+      await sheet(page)
+        .getByRole("button", { name: "Confirm: delete this export" })
+        .click()
+      await expect(page.getByText("Export deleted")).toBeVisible()
+      await expect(sheet(page).getByText("Your exports")).toHaveCount(0)
+      await expect.poll(() => readExports(token, videoId)).toEqual([])
+    },
+  )
 }
 
-test("a failure shows its reason; Try again renders the same edit", async ({
-  page,
-}) => {
-  const { token, videoId } = await setUp(page)
-  await page.goto(`/videos/${videoId}`)
-  await openSheet(page)
-  await sheet(page).getByRole("button", { name: "Export", exact: true }).click()
-  await expect(items(page)).toHaveCount(1)
-  await page.keyboard.press("Escape")
-  const [created] = await readExports(token, videoId)
+test(
+  "a failure shows its reason; Try again renders the same edit",
+  RENDER,
+  async ({ page }) => {
+    const { token, videoId } = await setUp(page)
+    await page.goto(`/videos/${videoId}`)
+    await openSheet(page)
+    await sheet(page)
+      .getByRole("button", { name: "Export", exact: true })
+      .click()
+    await expect(items(page)).toHaveCount(1)
+    await page.keyboard.press("Escape")
+    const [created] = await readExports(token, videoId)
 
-  // Fails while the sheet is closed: a toast with the reason
-  await setExportState(created.id, {
-    status: "failed",
-    failure_reason: "Couldn't read the original video",
-  })
-  await expect(page.getByText("The export failed")).toBeVisible({
-    timeout: 10_000,
-  })
-  await expect(page.getByTestId("export-badge")).toHaveCount(0)
-  await toastButton(page, "Show").click()
-  const item = items(page).first()
-  await expect(item).toContainText("Failed: Couldn't read the original video")
+    // Fails while the sheet is closed: a toast with the reason
+    await setExportState(created.id, {
+      status: "failed",
+      failure_reason: "Couldn't read the original video",
+    })
+    await expect(page.getByText("The export failed")).toBeVisible({
+      timeout: 10_000,
+    })
+    await expect(page.getByTestId("export-badge")).toHaveCount(0)
+    await toastButton(page, "Show").click()
+    const item = items(page).first()
+    await expect(item).toContainText("Failed: Couldn't read the original video")
 
-  await item.getByRole("button", { name: "Try again" }).click()
-  await expect(item).toContainText(/Waiting to start…|Exporting…/)
-  await expect
-    .poll(async () => (await readExports(token, videoId)).map((e) => e.id))
-    .toEqual([created.id]) // the same export, not a new one
-  await renderExport(created.id)
-  await expect(item.getByTestId("export-preview")).toBeVisible({
-    timeout: 10_000,
-  })
-  await expect(item).toContainText("0:05 · 720p · 16:9")
-})
+    await item.getByRole("button", { name: "Try again" }).click()
+    await expect(item).toContainText(/Waiting to start…|Exporting…/)
+    await expect
+      .poll(async () => (await readExports(token, videoId)).map((e) => e.id))
+      .toEqual([created.id]) // the same export, not a new one
+    await renderExport(created.id)
+    await expect(item.getByTestId("export-preview")).toBeVisible({
+      timeout: 10_000,
+    })
+    await expect(item).toContainText("0:05 · 720p · 16:9")
+  },
+)

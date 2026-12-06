@@ -272,6 +272,7 @@ export function dragOverlayEdge({
   edge,
   dx,
   length,
+  limits,
 }: {
   placed: PlacedClip[]
   origin: Span
@@ -279,13 +280,16 @@ export function dragOverlayEdge({
   dx: number
   /** The reel's length (seconds). */
   length: number
+  /** Where it may be (a scoreboard part: between its neighbours). Default: the reel. */
+  limits?: { lo: number; hi: number }
 }): { span: Span; snapped: number | undefined } {
   const x = xAtReelTime(placed, origin[edge]) + dx
   const snapped = snapAt(placed, x, clipBoundaries(placed))
   const t = round1(snapped ?? reelTimeAtX(placed, x))
-  const limit = round1(length)
+  const limit = Math.min(round1(length), limits?.hi ?? Number.POSITIVE_INFINITY)
+  const lo = limits?.lo ?? 0
   if (edge === "start") {
-    const start = Math.max(0, Math.min(t, round1(origin.end - MIN_OVERLAY)))
+    const start = Math.max(lo, Math.min(t, round1(origin.end - MIN_OVERLAY)))
     return {
       span: { start, end: origin.end },
       snapped:
@@ -312,15 +316,22 @@ export function dragOverlayMove({
   origin,
   dx,
   length,
+  limits,
 }: {
   placed: PlacedClip[]
   origin: Span
   dx: number
   length: number
+  /** Where it may be (a scoreboard part: between its neighbours). Default: the reel. */
+  limits?: { lo: number; hi: number }
 }): { span: Span; snapped: number | undefined } {
   const duration = round1(origin.end - origin.start)
   const raw = reelTimeAtX(placed, xAtReelTime(placed, origin.start) + dx)
-  const latest = Math.max(0, round1(length - duration))
+  const lo = limits?.lo ?? 0
+  const latest = Math.max(
+    lo,
+    round1(Math.min(length, limits?.hi ?? Number.POSITIVE_INFINITY) - duration),
+  )
   const snaps = clipBoundaries(placed)
   const fromStart = snapAt(placed, xAtReelTime(placed, raw), snaps)
   const fromEnd = snapAt(placed, xAtReelTime(placed, raw + duration), snaps)
@@ -333,7 +344,7 @@ export function dragOverlayMove({
     start = round1(fromEnd - duration)
     snapped = fromEnd
   }
-  const clamped = Math.min(latest, Math.max(0, start))
+  const clamped = Math.min(latest, Math.max(lo, start))
   return {
     span: { start: clamped, end: round1(clamped + duration) },
     snapped: clamped === start ? snapped : undefined,

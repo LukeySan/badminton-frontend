@@ -42,6 +42,26 @@ export type Body_videos_upload_video = {
      * File
      */
     file: Blob | File;
+    /**
+     * Match Type
+     */
+    match_type?: 'singles' | 'doubles' | 'unknown';
+    /**
+     * Near Name
+     */
+    near_name?: string | null;
+    /**
+     * Far Name
+     */
+    far_name?: string | null;
+    /**
+     * First Server
+     */
+    first_server?: 'near' | 'far' | 'unknown';
+    /**
+     * Track Score
+     */
+    track_score?: boolean;
 };
 
 /**
@@ -76,7 +96,7 @@ export type CourtUpdate = {
 /**
  * ErrorCode
  */
-export type ErrorCode = 'trajectory_missing' | 'reel_changed' | 'reel_missing' | 'thumbnails_missing';
+export type ErrorCode = 'score_off' | 'score_needs_bounds' | 'not_doubles' | 'trajectory_missing' | 'reel_changed' | 'reel_missing' | 'thumbnails_missing';
 
 /**
  * ErrorWithCode
@@ -256,6 +276,27 @@ export type FileUrl = {
 };
 
 /**
+ * GameFinalScore
+ *
+ * How a game ended, by team (near / far: the sides at the match's start), or
+ * that it didn't finish (the video's last game only).
+ */
+export type GameFinalScore = {
+    /**
+     * Finished
+     */
+    finished?: boolean;
+    /**
+     * Near
+     */
+    near?: number | null;
+    /**
+     * Far
+     */
+    far?: number | null;
+};
+
+/**
  * HTTPValidationError
  */
 export type HTTPValidationError = {
@@ -382,6 +423,42 @@ export type PrivateRally = {
      * Is Maybe
      */
     is_maybe?: boolean;
+};
+
+/**
+ * PrivateScoreMatch
+ */
+export type PrivateScoreMatch = {
+    /**
+     * Winners
+     *
+     * Each rally's winner in order (null: not a point)
+     */
+    winners: Array<'near' | 'far' | null>;
+    /**
+     * Hidden
+     *
+     * Indexes of points that were played but get no chapter (a missed point: a 30 s gap with two serve set-ups before the next rally)
+     */
+    hidden?: Array<number>;
+    /**
+     * Blind
+     *
+     * Rally numbers (1..) whose serve wasn't seen: the point before them becomes unsure
+     */
+    blind?: Array<number>;
+    /**
+     * Short
+     *
+     * Rally numbers (1..) cut to 1 s with no serve set-up: a 'real rally?' question
+     */
+    short?: Array<number>;
+    /**
+     * Stays
+     *
+     * End changes where the players didn't switch (they do by the rules otherwise): a 'did they switch ends?' question
+     */
+    stays?: Array<'after_game_1' | 'after_game_2' | 'game_3_at_11'>;
 };
 
 /**
@@ -598,11 +675,13 @@ export type ReelEdit = {
     /**
      * Overlays
      *
-     * Drawn in list order (later ones on top), each while the reel time is inside [start, end). Types: "text". Reserved for later: "score" (same timing, position and size fields; no stored content, it shows the score of the scored match at the source time of the segment underneath).
+     * Drawn in list order (later ones on top), each while the reel time is inside [start, end). Types: "text", and "score" (the scoreboard, computed at export from the scored match at the source time underneath; one per reel, possibly cut into parts that don't overlap in time).
      */
-    overlays?: Array<{
+    overlays?: Array<({
         type: 'text';
-    } & TextOverlay>;
+    } & TextOverlay) | ({
+        type: 'score';
+    } & ScoreOverlay)>;
 };
 
 /**
@@ -687,6 +766,476 @@ export type ReelsPublic = {
      * Count
      */
     count: number;
+};
+
+/**
+ * ScoreAnswerIn
+ *
+ * real_rally: real | not_a_point. missed_point (rally_id = the rally after the
+ * gap): yes | no, plus the point's winner if known. last_point: near | far (team).
+ * switched_ends: yes | no, with `change` (rally_id: the question's). final_scores:
+ * clear (removes games_played and final_scores; to correct them, PATCH the video).
+ */
+export type ScoreAnswerIn = {
+    /**
+     * Kind
+     */
+    kind: 'real_rally' | 'missed_point' | 'last_point' | 'switched_ends' | 'final_scores';
+    /**
+     * Rally Id
+     */
+    rally_id: number;
+    /**
+     * Answer
+     */
+    answer: 'real' | 'not_a_point' | 'yes' | 'no' | 'near' | 'far' | 'clear';
+    /**
+     * Winner
+     *
+     * missed_point yes only
+     */
+    winner?: 'near' | 'far' | null;
+    /**
+     * Change
+     *
+     * switched_ends only
+     */
+    change?: 'after_game_1' | 'after_game_2' | 'game_3_at_11' | null;
+};
+
+/**
+ * ScoreAnswers
+ */
+export type ScoreAnswers = {
+    /**
+     * Answers
+     */
+    answers: Array<ScoreAnswerIn>;
+};
+
+/**
+ * ScoreEndChange
+ *
+ * Did the players change ends here? The rules say yes; casual players often
+ * don't, so the decoder chooses from the serves after it.
+ */
+export type ScoreEndChange = {
+    /**
+     * Change
+     *
+     * after_game_1 | after_game_2 | game_3_at_11 (in game 3 at 11)
+     */
+    change: 'after_game_1' | 'after_game_2' | 'game_3_at_11';
+    /**
+     * At Rally Id
+     *
+     * The first rally played after it
+     */
+    at_rally_id: number;
+    /**
+     * Switched
+     */
+    switched: boolean;
+    /**
+     * Confidence
+     *
+     * Decoder's probability of this choice
+     */
+    confidence: number;
+    /**
+     * Decided By
+     *
+     * user: the quick check's answer for this change; setting: the match's players_switch_ends
+     */
+    decided_by: 'decoder' | 'user' | 'setting';
+};
+
+/**
+ * ScoreGame
+ */
+export type ScoreGame = {
+    /**
+     * Game
+     */
+    game: number;
+    /**
+     * Near
+     */
+    near: number;
+    /**
+     * Far
+     */
+    far: number;
+    /**
+     * Finished
+     */
+    finished: boolean;
+    /**
+     * Winner
+     */
+    winner: 'near' | 'far' | null;
+};
+
+/**
+ * ScoreMissedPoint
+ *
+ * A point with no chapter: the detector missed the rally, but the serves (or the
+ * user) say it was played, in the gap before rally before_rally_id.
+ */
+export type ScoreMissedPoint = {
+    /**
+     * Before Rally Id
+     */
+    before_rally_id: number;
+    /**
+     * After Rally Id
+     *
+     * Rally before the gap
+     */
+    after_rally_id: number | null;
+    /**
+     * Winner
+     *
+     * Null: unknown (it still counts)
+     */
+    winner: 'near' | 'far' | null;
+    /**
+     * Winner Side
+     */
+    winner_side: 'near' | 'far' | null;
+    /**
+     * Confirmed
+     *
+     * The user said there was a point here
+     */
+    confirmed: boolean;
+    /**
+     * Score after this point
+     */
+    score: ScoreState;
+};
+
+/**
+ * ScoreOverlay
+ *
+ * The match's scoreboard (names, games, points, serving dot), drawn in the style
+ * of the app's scoreboard. No stored content: the export computes it when it
+ * renders, from the video's score at the SOURCE time of the footage underneath:
+ * during a rally the score going into that point, after the rally's end the score
+ * after it (like a TV broadcast); outside a rally or after the match, the last score
+ * before; nothing before the match's first rally. One scoreboard per reel: it can
+ * be cut into several parts (several "score" overlays), which mustn't overlap in
+ * time. `size` is the scoreboard's font size (the app's 12 px board).
+ */
+export type ScoreOverlay = {
+    /**
+     * Id
+     *
+     * Chosen by the app, unique within the reel; kept as is
+     */
+    id: string;
+    /**
+     * Start
+     *
+     * Seconds of REEL time (the reel's own timeline: segments one after another, slow-mo counted double), stored to 0.1 s
+     */
+    start: number;
+    /**
+     * End
+     *
+     * Reel seconds, at least 0.3 s after start. Clamped to the reel's length when saved
+     */
+    end: number;
+    /**
+     * X
+     *
+     * Centre, as a fraction of the output frame's width
+     */
+    x: number;
+    /**
+     * Y
+     *
+     * Centre, as a fraction of the output frame's height
+     */
+    y: number;
+    /**
+     * Size
+     *
+     * Text height (font size, CSS font-size) as a fraction of the output frame's height
+     */
+    size?: number;
+    /**
+     * Type
+     */
+    type: 'score';
+};
+
+/**
+ * ScorePublic
+ */
+export type ScorePublic = {
+    /**
+     * Status
+     */
+    status: 'off' | 'needs_bounds' | 'needs_check' | 'ready';
+    /**
+     * Near Name
+     */
+    near_name: string | null;
+    /**
+     * Far Name
+     */
+    far_name: string | null;
+    /**
+     * First Server
+     *
+     * Decoded first server
+     */
+    first_server: 'near' | 'far' | null;
+    /**
+     * Rallies
+     *
+     * The match's rallies, in time order
+     */
+    rallies: Array<ScoreRally>;
+    /**
+     * Missed Points
+     */
+    missed_points: Array<ScoreMissedPoint>;
+    /**
+     * Games
+     */
+    games: Array<ScoreGame>;
+    /**
+     * End Changes
+     *
+     * Where the players changed ends (or didn't), in time order
+     */
+    end_changes: Array<ScoreEndChange>;
+    /**
+     * Facts
+     *
+     * The match facts (games_played, final_scores): used as constraints, or ignored because no score fits them (a final_scores question asks the user to check them)
+     */
+    facts: 'none' | 'used' | 'ignored';
+    /**
+     * Questions
+     *
+     * Questions still open (GET /score/questions)
+     */
+    questions: number;
+    /**
+     * Evidence
+     *
+     * pending: serves are still being read for some rallies (the score updates by itself when done); failed: reading them failed
+     */
+    evidence: 'ready' | 'pending' | 'failed';
+    /**
+     * Evidence Missing
+     *
+     * In-match rallies whose serve hasn't been read (yet)
+     */
+    evidence_missing: number;
+};
+
+/**
+ * ScoreQuestion
+ */
+export type ScoreQuestion = {
+    /**
+     * Id
+     *
+     * Stable while the question is open, e.g. real_rally:12
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'real_rally' | 'missed_point' | 'last_point' | 'switched_ends' | 'final_scores';
+    /**
+     * Rally Id
+     *
+     * The rally asked about; for missed_point the rally after the gap
+     */
+    rally_id: number;
+    /**
+     * Rally Number
+     */
+    rally_number: number;
+    /**
+     * Previous Rally Id
+     *
+     * missed_point: the rally before the gap
+     */
+    previous_rally_id?: number | null;
+    /**
+     * Loop Start
+     *
+     * Seconds: play this stretch in a loop
+     */
+    loop_start: number;
+    /**
+     * Loop End
+     */
+    loop_end: number;
+    /**
+     * Reason
+     *
+     * Why we ask, e.g. "Only 1.2 seconds long"
+     */
+    reason: string;
+    /**
+     * Probability
+     *
+     * real_rally: P(not a point); missed_point: P(a missed point); switched_ends: P(they switched)
+     */
+    probability?: number | null;
+    /**
+     * Team Sides
+     *
+     * Where each team stands during the rally asked about
+     */
+    team_sides: {
+        [key: string]: 'near' | 'far';
+    };
+    /**
+     * Change
+     *
+     * switched_ends: which one ("Did the players switch ends after game 1?"); rally_id is the first rally played after it
+     */
+    change?: 'after_game_1' | 'after_game_2' | 'game_3_at_11' | null;
+};
+
+/**
+ * ScoreQuestions
+ */
+export type ScoreQuestions = {
+    /**
+     * Data
+     */
+    data: Array<ScoreQuestion>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * ScoreRally
+ */
+export type ScoreRally = {
+    /**
+     * Rally Id
+     */
+    rally_id: number;
+    /**
+     * Number
+     *
+     * The rally's number in the video (1, 2, ...)
+     */
+    number: number;
+    /**
+     * Start
+     */
+    start: number;
+    /**
+     * End
+     */
+    end: number;
+    /**
+     * Counts
+     *
+     * A point (false: let, warm-up, not a rally)
+     */
+    counts: boolean;
+    /**
+     * Winner
+     *
+     * Team that won it; null if not a point
+     */
+    winner: 'near' | 'far' | null;
+    /**
+     * Winner Side
+     *
+     * Where the winner stood during this rally (teams change ends)
+     */
+    winner_side: 'near' | 'far' | null;
+    /**
+     * Confidence
+     *
+     * Decoder's probability of this outcome
+     */
+    confidence: number;
+    /**
+     * Unsure
+     *
+     * Below SCORE_UNSURE_BELOW: show it as one to check (flip it if wrong)
+     */
+    unsure: boolean;
+    /**
+     * Decided By
+     *
+     * user: the user said who won it or whether it counts
+     */
+    decided_by: 'decoder' | 'user';
+    /**
+     * Score after this rally
+     */
+    score: ScoreState;
+};
+
+/**
+ * ScoreState
+ *
+ * The score right after a rally (or missed point).
+ */
+export type ScoreState = {
+    /**
+     * Game
+     *
+     * Game it was played in (1-3)
+     */
+    game: number;
+    /**
+     * Near
+     *
+     * Points of the near team (near_name) in that game
+     */
+    near: number;
+    /**
+     * Far
+     *
+     * Points of the far team (far_name)
+     */
+    far: number;
+    /**
+     * Games Near
+     *
+     * Games won by the near team, after it
+     */
+    games_near: number;
+    /**
+     * Games Far
+     */
+    games_far: number;
+    /**
+     * Server
+     *
+     * Serves next; null once the match is over
+     */
+    server: 'near' | 'far' | null;
+    /**
+     * Game End
+     *
+     * This point won the game
+     */
+    game_end: boolean;
+    /**
+     * Match End
+     *
+     * This point won the match
+     */
+    match_end: boolean;
 };
 
 /**
@@ -1105,6 +1654,72 @@ export type VideoPublic = {
      */
     detector_version: string | null;
     /**
+     * Match Type
+     *
+     * Scoring is only available for doubles
+     */
+    match_type: 'singles' | 'doubles' | 'unknown';
+    /**
+     * Near Name
+     *
+     * The team on the near side (closest to the camera) when the match starts; it keeps this name after changing ends
+     */
+    near_name: string | null;
+    /**
+     * Far Name
+     *
+     * The team on the far side at the start
+     */
+    far_name: string | null;
+    /**
+     * First Server
+     *
+     * Which team served first (named by its side at the start)
+     */
+    first_server: 'near' | 'far' | 'unknown';
+    /**
+     * Track Score
+     *
+     * Work out who won each point
+     */
+    track_score: boolean;
+    /**
+     * Match Start Rally Id
+     *
+     * First rally of the match (null: not confirmed yet)
+     */
+    match_start_rally_id: number | null;
+    /**
+     * Match End Rally Id
+     *
+     * Last rally of the match
+     */
+    match_end_rally_id: number | null;
+    /**
+     * Score Status
+     *
+     * off (not tracking) | needs_bounds (confirm the match's first and last rally) | needs_check (questions to answer: GET /score/questions) | ready
+     */
+    score_status: 'off' | 'needs_bounds' | 'needs_check' | 'ready';
+    /**
+     * Players Switch Ends
+     *
+     * "Do you switch ends between games?" yes: every end change is a switch, no: none is, unsure: worked out from the serves
+     */
+    players_switch_ends: 'yes' | 'no' | 'unsure';
+    /**
+     * Games Played
+     *
+     * Games in the video (null: not sure)
+     */
+    games_played: number | null;
+    /**
+     * Final Scores
+     *
+     * Per game (1, 2, 3): its final score by team, finished false for a last game that didn't finish, null if not remembered
+     */
+    final_scores: Array<GameFinalScore | null> | null;
+    /**
      * Created At
      */
     created_at: string;
@@ -1143,6 +1758,62 @@ export type VideoPublic = {
 };
 
 /**
+ * VideoUpdate
+ *
+ * PATCH /videos/{id}: only the fields sent change. Score tracking needs doubles.
+ */
+export type VideoUpdate = {
+    /**
+     * Match Type
+     */
+    match_type?: 'singles' | 'doubles' | 'unknown' | null;
+    /**
+     * Near Name
+     */
+    near_name?: string | null;
+    /**
+     * Far Name
+     */
+    far_name?: string | null;
+    /**
+     * First Server
+     */
+    first_server?: 'near' | 'far' | 'unknown' | null;
+    /**
+     * Track Score
+     */
+    track_score?: boolean | null;
+    /**
+     * Match Start Rally Id
+     *
+     * First rally of the match; null clears it
+     */
+    match_start_rally_id?: number | null;
+    /**
+     * Match End Rally Id
+     *
+     * Last rally of the match; null clears it
+     */
+    match_end_rally_id?: number | null;
+    /**
+     * Players Switch Ends
+     */
+    players_switch_ends?: 'yes' | 'no' | 'unsure' | null;
+    /**
+     * Games Played
+     *
+     * null: not sure
+     */
+    games_played?: number | null;
+    /**
+     * Final Scores
+     *
+     * Game 1, 2, 3 in order; null items: not remembered; only the last may be finished: false
+     */
+    final_scores?: Array<GameFinalScore | null> | null;
+};
+
+/**
  * VideosPublic
  */
 export type VideosPublic = {
@@ -1154,6 +1825,18 @@ export type VideosPublic = {
      * Count
      */
     count: number;
+};
+
+/**
+ * WinnerOverride
+ */
+export type WinnerOverride = {
+    /**
+     * Winner
+     *
+     * The team that won this rally (it then counts as a point); null gives the decision back to the decoder
+     */
+    winner: 'near' | 'far' | null;
 };
 
 /**
@@ -1295,6 +1978,72 @@ export type VideoPublicWritable = {
      * Detector that made the rallies, e.g. 'v1' or 'v1.1-2026-11' (null until processed). Re-analyzing uses the current detector.
      */
     detector_version: string | null;
+    /**
+     * Match Type
+     *
+     * Scoring is only available for doubles
+     */
+    match_type: 'singles' | 'doubles' | 'unknown';
+    /**
+     * Near Name
+     *
+     * The team on the near side (closest to the camera) when the match starts; it keeps this name after changing ends
+     */
+    near_name: string | null;
+    /**
+     * Far Name
+     *
+     * The team on the far side at the start
+     */
+    far_name: string | null;
+    /**
+     * First Server
+     *
+     * Which team served first (named by its side at the start)
+     */
+    first_server: 'near' | 'far' | 'unknown';
+    /**
+     * Track Score
+     *
+     * Work out who won each point
+     */
+    track_score: boolean;
+    /**
+     * Match Start Rally Id
+     *
+     * First rally of the match (null: not confirmed yet)
+     */
+    match_start_rally_id: number | null;
+    /**
+     * Match End Rally Id
+     *
+     * Last rally of the match
+     */
+    match_end_rally_id: number | null;
+    /**
+     * Score Status
+     *
+     * off (not tracking) | needs_bounds (confirm the match's first and last rally) | needs_check (questions to answer: GET /score/questions) | ready
+     */
+    score_status: 'off' | 'needs_bounds' | 'needs_check' | 'ready';
+    /**
+     * Players Switch Ends
+     *
+     * "Do you switch ends between games?" yes: every end change is a switch, no: none is, unsure: worked out from the serves
+     */
+    players_switch_ends: 'yes' | 'no' | 'unsure';
+    /**
+     * Games Played
+     *
+     * Games in the video (null: not sure)
+     */
+    games_played: number | null;
+    /**
+     * Final Scores
+     *
+     * Per game (1, 2, 3): its final score by team, finished false for a last game that didn't finish, null if not remembered
+     */
+    final_scores: Array<GameFinalScore | null> | null;
     /**
      * Created At
      */
@@ -1851,7 +2600,7 @@ export type videosUploadVideoErrors = {
      */
     415: unknown;
     /**
-     * Video longer than MAX_VIDEO_MINUTES (60), or invalid form
+     * Video longer than MAX_VIDEO_MINUTES (60), invalid form, or track_score for a match that isn't doubles (code not_doubles)
      */
     422: unknown;
 };
@@ -1928,6 +2677,40 @@ export type videosReadVideoResponses = {
 };
 
 export type videosReadVideoResponse = videosReadVideoResponses[keyof videosReadVideoResponses];
+
+export type videosUpdateVideoData = {
+    body: VideoUpdate;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/videos/{id}';
+};
+
+export type videosUpdateVideoErrors = {
+    /**
+     * Changing the match's rallies while queued/processing
+     */
+    409: unknown;
+    /**
+     * code not_doubles: track_score needs match_type doubles. Without a code: a rally that isn't this video's, or the first rally after the last
+     */
+    422: ErrorWithCode;
+};
+
+export type videosUpdateVideoError = videosUpdateVideoErrors[keyof videosUpdateVideoErrors];
+
+export type videosUpdateVideoResponses = {
+    /**
+     * Successful Response
+     */
+    200: VideoPublic;
+};
+
+export type videosUpdateVideoResponse = videosUpdateVideoResponses[keyof videosUpdateVideoResponses];
 
 export type videosReadVideoFrameData = {
     body?: never;
@@ -3013,6 +3796,162 @@ export type exportsReadExportFileResponses = {
 
 export type exportsReadExportFileResponse = exportsReadExportFileResponses[keyof exportsReadExportFileResponses];
 
+export type scoreReadScoreData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/videos/{id}/score';
+};
+
+export type scoreReadScoreErrors = {
+    /**
+     * Video (or rally) not found
+     */
+    404: unknown;
+    /**
+     * code score_off: score tracking is off; score_needs_bounds: confirm the match's first and last rally first. Without a code: the video is queued/processing.
+     */
+    409: ErrorWithCode;
+    /**
+     * code not_doubles: scoring is for doubles only. Without a code: invalid input
+     */
+    422: ErrorWithCode;
+};
+
+export type scoreReadScoreError = scoreReadScoreErrors[keyof scoreReadScoreErrors];
+
+export type scoreReadScoreResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScorePublic;
+};
+
+export type scoreReadScoreResponse = scoreReadScoreResponses[keyof scoreReadScoreResponses];
+
+export type scoreReadScoreQuestionsData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/videos/{id}/score/questions';
+};
+
+export type scoreReadScoreQuestionsErrors = {
+    /**
+     * Video (or rally) not found
+     */
+    404: unknown;
+    /**
+     * code score_off: score tracking is off; score_needs_bounds: confirm the match's first and last rally first. Without a code: the video is queued/processing.
+     */
+    409: ErrorWithCode;
+    /**
+     * code not_doubles: scoring is for doubles only. Without a code: invalid input
+     */
+    422: ErrorWithCode;
+};
+
+export type scoreReadScoreQuestionsError = scoreReadScoreQuestionsErrors[keyof scoreReadScoreQuestionsErrors];
+
+export type scoreReadScoreQuestionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScoreQuestions;
+};
+
+export type scoreReadScoreQuestionsResponse = scoreReadScoreQuestionsResponses[keyof scoreReadScoreQuestionsResponses];
+
+export type scoreAnswerScoreQuestionsData = {
+    body: ScoreAnswers;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/videos/{id}/score/answers';
+};
+
+export type scoreAnswerScoreQuestionsErrors = {
+    /**
+     * Video (or rally) not found
+     */
+    404: unknown;
+    /**
+     * code score_off: score tracking is off; score_needs_bounds: confirm the match's first and last rally first. Without a code: the video is queued/processing.
+     */
+    409: ErrorWithCode;
+    /**
+     * code not_doubles: scoring is for doubles only. Without a code: invalid input
+     */
+    422: ErrorWithCode;
+};
+
+export type scoreAnswerScoreQuestionsError = scoreAnswerScoreQuestionsErrors[keyof scoreAnswerScoreQuestionsErrors];
+
+export type scoreAnswerScoreQuestionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScoreQuestions;
+};
+
+export type scoreAnswerScoreQuestionsResponse = scoreAnswerScoreQuestionsResponses[keyof scoreAnswerScoreQuestionsResponses];
+
+export type scoreSetRallyWinnerData = {
+    body: WinnerOverride;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+        /**
+         * Rally Id
+         */
+        rally_id: number;
+    };
+    query?: never;
+    url: '/api/v1/videos/{id}/score/rallies/{rally_id}';
+};
+
+export type scoreSetRallyWinnerErrors = {
+    /**
+     * Video (or rally) not found
+     */
+    404: unknown;
+    /**
+     * code score_off: score tracking is off; score_needs_bounds: confirm the match's first and last rally first. Without a code: the video is queued/processing.
+     */
+    409: ErrorWithCode;
+    /**
+     * code not_doubles: scoring is for doubles only. Without a code: invalid input
+     */
+    422: ErrorWithCode;
+};
+
+export type scoreSetRallyWinnerError = scoreSetRallyWinnerErrors[keyof scoreSetRallyWinnerErrors];
+
+export type scoreSetRallyWinnerResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScorePublic;
+};
+
+export type scoreSetRallyWinnerResponse = scoreSetRallyWinnerResponses[keyof scoreSetRallyWinnerResponses];
+
 export type privateCreateUserData = {
     body: PrivateUserCreate;
     path?: never;
@@ -3098,6 +4037,40 @@ export type privateSetExportStateResponses = {
 
 export type privateSetExportStateResponse = privateSetExportStateResponses[keyof privateSetExportStateResponses];
 
+export type privateReadExportScoreboardData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/private/exports/{id}/scoreboard';
+};
+
+export type privateReadExportScoreboardErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type privateReadExportScoreboardError = privateReadExportScoreboardErrors[keyof privateReadExportScoreboardErrors];
+
+export type privateReadExportScoreboardResponses = {
+    /**
+     * Response Private-Read Export Scoreboard
+     *
+     * Successful Response
+     */
+    200: Array<{
+        [key: string]: unknown;
+    }>;
+};
+
+export type privateReadExportScoreboardResponse = privateReadExportScoreboardResponses[keyof privateReadExportScoreboardResponses];
+
 export type privateRenderExportNowData = {
     body?: never;
     path: {
@@ -3127,3 +4100,33 @@ export type privateRenderExportNowResponses = {
 };
 
 export type privateRenderExportNowResponse = privateRenderExportNowResponses[keyof privateRenderExportNowResponses];
+
+export type privateSetScoreMatchData = {
+    body: PrivateScoreMatch;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/private/videos/{id}/score-match';
+};
+
+export type privateSetScoreMatchErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type privateSetScoreMatchError = privateSetScoreMatchErrors[keyof privateSetScoreMatchErrors];
+
+export type privateSetScoreMatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: VideoPublic;
+};
+
+export type privateSetScoreMatchResponse = privateSetScoreMatchResponses[keyof privateSetScoreMatchResponses];

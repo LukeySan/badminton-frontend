@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test"
-
+import { apiFetch } from "./utils/http"
 import { createUser } from "./utils/privateApi"
 import { randomEmail, randomPassword } from "./utils/random"
 import { center, drag, type Point, tapOn, touch } from "./utils/touch"
@@ -29,6 +29,9 @@ import {
 // app's gestures are pointer-based, so this is the same code path a finger takes.
 // One pinch also goes through Chromium's real touch input (CDP), with the browser's
 // own gesture handling in the loop.
+
+/** Renders MP4s (ffmpeg in the request): its own project, one at a time (playwright.config.ts). */
+const RENDER = { tag: "@render" }
 
 test.use({
   storageState: { cookies: [], origins: [] },
@@ -614,65 +617,67 @@ test("cut at the playhead, slow-mo, delete; undo", async ({ page }) => {
 
 // --- Export ---------------------------------------------------------------------------
 
-test("the export is the edited list: order, edges, slow-mo", async ({
-  page,
-}) => {
-  const { token, videoId } = await setUp(page)
-  await pinch(page, 6)
-  const px = await zoom(page)
-  // R3's end 1.5 s out (5.6 → 7.1), then slow-mo on it
-  await drag(page, page.getByTestId("edge-end"), 1.5 * px)
-  await expect(clip(page, 0)).toHaveAccessibleName("Clip 1 of 3, 0:04.7")
-  await page.getByRole("button", { name: "Slow-mo" }).click()
-  // R7 to the front (Alt + ← on it, the keyboard's hold and drag)
-  await clip(page, 2).focus()
-  await page.keyboard.press("Alt+ArrowLeft")
-  await page.keyboard.press("Alt+ArrowLeft")
-  await expect.poll(() => order(page)).toEqual(["c7", "c3", "c5"])
-  // 2.4 + 4.7 × 2 + 3.8 = 15.6 s
-  await expect(page.getByTestId("reel-summary")).toHaveText("3 clips · 0:16")
+test(
+  "the export is the edited list: order, edges, slow-mo",
+  RENDER,
+  async ({ page }) => {
+    const { token, videoId } = await setUp(page)
+    await pinch(page, 6)
+    const px = await zoom(page)
+    // R3's end 1.5 s out (5.6 → 7.1), then slow-mo on it
+    await drag(page, page.getByTestId("edge-end"), 1.5 * px)
+    await expect(clip(page, 0)).toHaveAccessibleName("Clip 1 of 3, 0:04.7")
+    await page.getByRole("button", { name: "Slow-mo" }).click()
+    // R7 to the front (Alt + ← on it, the keyboard's hold and drag)
+    await clip(page, 2).focus()
+    await page.keyboard.press("Alt+ArrowLeft")
+    await page.keyboard.press("Alt+ArrowLeft")
+    await expect.poll(() => order(page)).toEqual(["c7", "c3", "c5"])
+    // 2.4 + 4.7 × 2 + 3.8 = 15.6 s
+    await expect(page.getByTestId("reel-summary")).toHaveText("3 clips · 0:16")
 
-  await page.getByRole("button", { name: "Export", exact: true }).click()
-  const sheet = page.getByRole("dialog", { name: "Export highlight" })
-  await expect(
-    sheet.getByText("Length", { exact: true }).locator(".."),
-  ).toContainText("0:16")
-  await sheet.getByRole("button", { name: "Export", exact: true }).click()
-  await expect(sheet.getByRole("article")).toHaveCount(1)
+    await page.getByRole("button", { name: "Export", exact: true }).click()
+    const sheet = page.getByRole("dialog", { name: "Export highlight" })
+    await expect(
+      sheet.getByText("Length", { exact: true }).locator(".."),
+    ).toContainText("0:16")
+    await sheet.getByRole("button", { name: "Export", exact: true }).click()
+    await expect(sheet.getByRole("article")).toHaveCount(1)
 
-  // The export renders the saved list, in this order (Export saves first)
-  expect(
-    (await reelOf(token, videoId)).edit.segments.map((s) => [
-      s.id,
-      s.start,
-      s.end,
-      s.slow_mo,
-    ]),
-  ).toEqual([
-    ["c7", 9.6, 12, false],
-    ["c3", 2.4, 7.1, true],
-    ["c5", 5.8, 9.6, false],
-  ])
-  const [created] = await readExports(token, videoId)
-  const response = await fetch(
-    `${process.env.VITE_API_URL}/api/v1/exports/${created.id}`,
-    { headers: { Authorization: `Bearer ${token}` } },
-  )
-  const exported = (await response.json()) as { duration: number }
-  expect(exported.duration).toBeCloseTo(15.6, 1)
-
-  // The real MP4 (the worker's renderer) is that long too
-  await renderExport(created.id)
-  const preview = sheet.getByTestId("export-preview")
-  await expect(preview).toBeVisible({ timeout: 10_000 })
-  await expect
-    .poll(() =>
-      preview.evaluate((v: HTMLVideoElement) =>
-        Number.isFinite(v.duration) ? v.duration : 0,
-      ),
+    // The export renders the saved list, in this order (Export saves first)
+    expect(
+      (await reelOf(token, videoId)).edit.segments.map((s) => [
+        s.id,
+        s.start,
+        s.end,
+        s.slow_mo,
+      ]),
+    ).toEqual([
+      ["c7", 9.6, 12, false],
+      ["c3", 2.4, 7.1, true],
+      ["c5", 5.8, 9.6, false],
+    ])
+    const [created] = await readExports(token, videoId)
+    const response = await apiFetch(
+      `${process.env.VITE_API_URL}/api/v1/exports/${created.id}`,
+      { headers: { Authorization: `Bearer ${token}` } },
     )
-    .toBeGreaterThan(15.3)
-  expect(
-    await preview.evaluate((v: HTMLVideoElement) => v.duration),
-  ).toBeLessThan(16)
-})
+    const exported = (await response.json()) as { duration: number }
+    expect(exported.duration).toBeCloseTo(15.6, 1)
+
+    // The real MP4 (the worker's renderer) is that long too
+    await renderExport(created.id)
+    const preview = sheet.getByTestId("export-preview")
+    await expect(preview).toBeVisible({ timeout: 10_000 })
+    await expect
+      .poll(() =>
+        preview.evaluate((v: HTMLVideoElement) =>
+          Number.isFinite(v.duration) ? v.duration : 0,
+        ),
+      )
+      .toBeGreaterThan(15.3)
+    expect(
+      await preview.evaluate((v: HTMLVideoElement) => v.duration),
+    ).toBeLessThan(16)
+  },
+)

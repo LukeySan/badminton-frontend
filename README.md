@@ -44,19 +44,24 @@ Commit `openapi.json` and `src/client/` together.
 
 ## Commands
 
-| Command               | What it does                                                           |
-| --------------------- | ---------------------------------------------------------------------- |
-| `bun run dev`         | dev server with hot reload                                             |
-| `bun run build`       | type-check + production build into `dist/`                             |
-| `bun run lint`        | Biome lint + format (fixes files in place)                             |
-| `bun run test`        | Playwright end-to-end tests in Chromium (starts the dev server itself) |
-| `bun run test:ui`     | the same in Playwright's UI mode                                       |
-| `bun run test:webkit` | the tests in WebKit (Safari's engine), in Docker: see below            |
+| Command               | What it does                                                         |
+| --------------------- | -------------------------------------------------------------------- |
+| `bun run dev`         | dev server with hot reload                                           |
+| `bun run build`       | type-check + production build into `dist/`                           |
+| `bun run lint`        | Biome lint + format (fixes files in place)                           |
+| `bun run test`        | Playwright end-to-end tests in Chromium (starts its own API and app) |
+| `bun run test:ui`     | the same in Playwright's UI mode                                     |
+| `bun run test:webkit` | the tests in WebKit (Safari's engine), in Docker: see below          |
 
-The tests run against the real backend, so it must be running with Mailpit
-(`docker compose up -d`) and the backend in its local environment (the tests create
-users through its dev-only `/private/users/` endpoint). They read `.env`:
-`VITE_API_URL`, `MAILPIT_HOST`, `FIRST_SUPERUSER`, `FIRST_SUPERUSER_PASSWORD`.
+The tests run against the real backend: its database and Mailpit must be up
+(`docker compose up -d` in the backend repo, next to this one) and its `.env` the local
+one (the tests use its dev-only `/private/...` fixtures). They don't use your dev
+servers: Playwright starts an **e2e API on :8001** (`scripts/e2e-api.sh`: production
+mode with 4 uvicorn workers, so a request that renders an MP4 doesn't stall the rest)
+and the **app on :5175** pointed at it. Tests that render MP4s are tagged `@render` and
+run afterwards, one at a time (`scripts/e2e.sh`). They read `.env`: `MAILPIT_HOST`,
+`FIRST_SUPERUSER`, `FIRST_SUPERUSER_PASSWORD`. For a quiet run, stop the backend's
+worker (it shares the database and picks up the tests' jobs).
 First run only: `bunx playwright install chromium`.
 
 **WebKit.** iPhones (and the iOS app) run WebKit, so CI tests it too. Playwright's
@@ -64,7 +69,8 @@ own WebKit hangs opening pages on macOS 26.0 (Nov 2026), so on a Mac
 `bun run test:webkit` runs Linux WebKit in Playwright's Docker image instead (desktop
 Safari, plus an `iphone` project for the player specs), against
 the production build (`scripts/test-webkit-docker.sh`; needs Docker and the backend
-running). Elsewhere: `PW_WEBKIT=1 bun run test`.
+running; it starts the e2e API itself unless it's up). Elsewhere:
+`PW_WEBKIT=1 bash scripts/e2e.sh webkit iphone`.
 
 **CI** (`.github/workflows/test-frontend.yml`, on every PR and push to main): Biome,
 build, then the end-to-end tests in Chromium and WebKit against the backend's `main`

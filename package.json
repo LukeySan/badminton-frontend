@@ -9,7 +9,7 @@
     "lint": "biome check --write --unsafe --no-errors-on-unmatched --files-ignore-unknown=true ./",
     "preview": "vite preview",
     "generate-client": "openapi-ts",
-    "test": "bunx playwright test",
+    "test": "bash scripts/e2e.sh chromium --",
     "test:ui": "bunx playwright test --ui",
     "test:webkit": "bash scripts/test-webkit-docker.sh",
     "test:unit": "bun test src",

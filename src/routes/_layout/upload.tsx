@@ -7,12 +7,25 @@ import {
 import { AxiosError, isCancel } from "axios"
 import { Film, Upload } from "lucide-react"
 import { type DragEvent, useEffect, useRef, useState } from "react"
+import { toast } from "sonner"
 
 import { VideosService } from "@/client"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { Progress } from "@/components/ui/progress"
+import {
+  factsProblem,
+  factsUpdate,
+  hasFacts,
+} from "@/components/Videos/MatchFacts"
+import {
+  DEFAULT_MATCH,
+  isScoring,
+  MatchSettings,
+  type MatchSettingsValue,
+  matchFields,
+} from "@/components/Videos/MatchSettings"
 import {
   invalidateVideoLists,
   videoQueryOptions,
@@ -48,6 +61,7 @@ function UploadPage() {
   const [file, setFile] = useState<File | null>(null)
   const [progress, setProgress] = useState(0)
   const [dragging, setDragging] = useState(false)
+  const [match, setMatch] = useState<MatchSettingsValue>(DEFAULT_MATCH)
   const abortRef = useRef<AbortController | null>(null)
 
   const upload = useMutation({
@@ -56,13 +70,31 @@ function UploadPage() {
       abortRef.current = controller
       setProgress(0)
       const { data } = await VideosService.uploadVideo({
-        body: { file },
+        body: { file, ...matchFields(match) },
         signal: controller.signal,
         // Axios reports bytes sent; the generated client passes this option through.
         onUploadProgress: (event) => {
           if (event.total) setProgress(event.loaded / event.total)
         },
       })
+      // The match facts (switch ends, games, final scores) aren't upload fields:
+      // saved right after. If that fails the upload still counts: they can be set
+      // again when confirming the match.
+      if (isScoring(match) && hasFacts(match.facts)) {
+        try {
+          const { first_server: _sent, ...facts } = factsUpdate(match.facts)
+          return (
+            await VideosService.updateVideo({
+              path: { id: data.id },
+              body: facts,
+            })
+          ).data
+        } catch {
+          toast.error("Couldn't save the match details", {
+            description: "You can add them when you confirm the match.",
+          })
+        }
+      }
       return data
     },
     onSuccess: (video) => {
@@ -190,6 +222,12 @@ function UploadPage() {
                 </div>
               </div>
 
+              <MatchSettings
+                value={match}
+                onChange={setMatch}
+                disabled={upload.isPending}
+              />
+
               {upload.isPending && (
                 <div className="flex flex-col gap-2" aria-live="polite">
                   <Progress
@@ -237,6 +275,12 @@ function UploadPage() {
                     <LoadingButton
                       size="lg"
                       loading={precheck.checking}
+                      // A final score that can't be one: fix it first (it's said
+                      // under the field)
+                      disabled={
+                        isScoring(match) &&
+                        factsProblem(match.facts) !== undefined
+                      }
                       onClick={() => upload.mutate(file)}
                     >
                       {!precheck.checking && <Upload />}
