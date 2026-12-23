@@ -76,6 +76,10 @@ word wider than the line breaks between characters), no `word-break: break-all`.
 docs/design/EditV2*.dc.html; decided: no "match order", no Lead pill, new clips get a
 fixed 1 s padding on each side).
 
+**Scoring (doubles), backend feat/rally-counter.** Designs
+docs/design/Score*.dc.html; see "Scoring" under "The reel" below. Merge it together
+with the backend's scoring work, including the scoreboard overlay below.
+
 **Overlays v2 (branch feat/overlays, backend feat/overlays-v2).** Edit list v6: text
 overlays on the reel's own timeline replace v5's captions (the backend's migration
 turned those into overlays). See "Overlays" under "The reel" below. Don't merge this
@@ -101,11 +105,37 @@ Icons / splash: `bun run icons`. Top safe area: `body` is padded by
 `VITE_FEEDBACK_EMAIL`: Profile's "Send feedback" mailto address (hidden when empty).
 
 Tests: `bun run test` (Chromium), `bun run test:webkit` (Linux WebKit in Docker, desktop
-Safari + an `iphone` project that runs only `tests/player*.spec.ts`, with the element
-Fullscreen API removed like iPhone Safari; the
+Safari + an `iphone` project that runs only `tests/video-screen*.spec.ts`, with the
+element Fullscreen API removed like iPhone Safari; the
 macOS WebKit build hangs on macOS 26.0). CI (`.github/workflows/test-frontend.yml`)
 runs Biome, the build, and both browsers against the backend's `main` and the
-production build. In tests, wait for the app's own navigations (`waitForURL`) instead
+production build.
+
+**E2E setup (for a stable suite).** The tests never use your dev servers: they run
+against an **e2e API on :8001** (`scripts/e2e-api.sh`: the backend in production mode,
+`fastapi run --workers 4`, same database and `.env`, CORS for :5175), so one request
+that renders an MP4 or streams a video doesn't hold up the others, and the **app on
+:5175** pointed at it (Playwright starts both locally; the WebKit script and CI start
+them themselves). Tests that render MP4s (the export fixtures run ffmpeg inside the
+request) are tagged `@render` (`const RENDER = { tag: "@render" }`) and run in their
+own projects (`chromium-render`, `webkit-render`, `iphone-render`: `workers: 1`)
+after the rest: `scripts/e2e.sh <browsers> -- [args]` runs the two groups one after
+the other (both always run; the exit code fails if either did). Tag any new test
+that calls `renderExport()`. A running worker (`run_worker.py`) shares the database
+and may pick up the tests' jobs (the render fixture writes its own file name, so a
+worker that took the same export can't delete it). Each group keeps its own results
+(`E2E_OUTPUT`: `main/`, `render/`) and report (`playwright-report/main`, `/render`).
+WebKit in Docker: the browser reaches the Mac through `scripts/docker-forward.cjs`;
+Docker Desktop's link sometimes leaves a new connection hanging (measured: ~15 per
+full run, each a test waiting on a request that never arrived), so the forwarder holds
+the browser's bytes until the connection to the Mac is up and retries a stalled or
+failed connect (1.5 s, 6 tries); `FORWARD_LOG=/app/<file>` logs every connection. The
+script also waits for the e2e API it started to stop before exiting (back-to-back
+runs reused a dying one). Debug a failure: `E2E_OUTPUT=/app/test-results-wk bun run
+test:webkit --trace=retain-on-failure` keeps the traces in the repo.
+The app releases a `<video>` that leaves the page (`Player/releaseVideo.ts`: pause,
+drop `src`, `load()`, after React's commit and only if it's really off the page), so
+Safari doesn't keep its connection open (it allows ~6 per host, shared with the API). In tests, wait for the app's own navigations (`waitForURL`) instead
 of calling `goto` right after a click that navigates: WebKit cancels one of the two.
 Editor v2's gestures (`tests/video-screen-edit.spec.ts`, 390 px, `hasTouch`, both
 themes) are synthetic `pointerType: "touch"` pointer events dispatched on the elements
@@ -136,6 +166,8 @@ width/height, order **far-left, far-right, near-right, near-left**.
 | `POST /videos/{id}/rallies`, `PUT`/`DELETE /videos/{id}/rallies/{rally_id}`, `POST …/{rally_id}/split` `{at}`, `POST /videos/{id}/rallies/merge` `{rally_ids: [a, b]}`, `POST`/`DELETE …/{rally_id}/confirm` | rally corrections (the editor's fix menu). Each returns `RallyChange`: `added`, `updated`, `deleted`, the whole renumbered `rallies` list. Fixes never change reels (since edit list v5). 409 with a readable `detail` for overlaps, non-neighbours, or while processing. Confirm = Keep a maybe; `DELETE …/confirm` makes it a maybe again (undo of Keep; undo of deleting a maybe = add + un-confirm)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `GET /videos/{id}/thumbnails-url`                                                                                                                                                                            | `{index_url, sheet_urls, expires_at}`: signed links (12 h) to the thumbnail strip (one 160 px frame per second, 10×10 tiles per sheet; `index.json` has the layout). 404 `code: "thumbnails_missing"` for videos analyzed before it existed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `GET /videos/{id}/file-url`                                                                                                                                                                                  | `{url, expires_at}`: a signed, expiring URL for this one video. Use `<video src={VITE_API_URL + url}>`. Refetch a new one when it expires (the video tag can't send the login header, which is why this exists)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `PATCH /videos/{id}`                                                                                                                                                                                         | the match: `match_type` (singles / doubles / unknown), `near_name`, `far_name` (teams named by their side when the match starts), `first_server`, `track_score` (doubles only: 422 `code: "not_doubles"`), `match_start_rally_id` / `match_end_rally_id` (the match's first and last rally). Only the fields sent change. The upload takes the same fields as form fields. `VideoPublic` has them, and `score_status`: `off` → `needs_bounds` (confirm first and last rally) → `needs_check` (questions open) / `ready`                                                                                                                                                                                                                                                                                                                                                                                               |
+| `GET /videos/{id}/score`, `GET …/score/questions`, `POST …/score/answers`, `PUT …/score/rallies/{rally_id}`                                                                                                  | the decoded score: every in-match rally (`counts`, `winner`, `unsure`, `decided_by`, `score` after it: game, points, games, `server`, `game_end`, `match_end`), `missed_points` (no chapter), `games`, `questions` count, `evidence` (pending while the worker reads serves: poll). Questions: `real_rally` / `missed_point` / `last_point` with `loop_start/end`, `reason`, `team_sides`. Answers `{answers: [{kind, rally_id, answer, winner?}]}` (real / not_a_point, yes / no, near / far; a `real_rally` answer works for any rally) return the open questions. PUT `{winner}` flips a point (null: back to the decoder) and returns the whole score. 409 `score_off` / `score_needs_bounds`                                                                                                                                                                                                                     |
 | `GET /videos/{id}/trajectory?start&end`                                                                                                                                                                      | shuttle position per frame. Still saved by the backend; **not used by the app** (the shuttle trail was removed)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `GET/PUT /videos/{id}/reel`                                                                                                                                                                                  | the video's reel, **one per video**: a title + an edit list, **version 6**: `format`, `segments` = `[{id, start, end, slow_mo, rally_id \| null}]` (clips in playback order; seconds in the original, stored to 0.1 s, ≥ 0.3 s, may overlap = replays, ≤ 200; `rally_id` a label only, null for other footage or a rally that's gone), `overlays` = `[{id, type, start, end, x, y, size, …}]` (≤ 20, drawn in list order; times in REEL seconds, 0.1 s, ≥ 0.3 s, clamped to the reel's length on save; x, y = centre and size = font size, fractions of the output frame; type `text` has `text` ≤ 80; `score` is reserved, not accepted yet). GET 404 `code: "reel_missing"` = none yet. PUT `{title, edit, updated_at}`: `updated_at: null` creates it (201), the loaded one saves it (200); anything stale → 409 `code: "reel_changed"`, reload. (`/videos/{id}/reels` and `/reels/{id}` are deprecated, not used) |
 | `POST`/`GET /videos/{id}/reel/exports`, `GET`/`DELETE /exports/{id}`, `POST /exports/{id}/retry`, `GET /exports/{id}/download`                                                                               | reel exports (MP4 by the worker). POST `{quality}` (720p default; 1080p → 422 below a 1080p recording) → `ExportPublic` queued; what's rendered is fixed then (later edits don't change it) and is always the Rallies-only result. 409 no clips / this reel already exporting, 429 three of yours active, 404 `reel_missing`. Status `queued`→`processing`→`done`/`failed` (`failure_reason`), `progress`, `duration`, `size_bytes`, `filename`, `created_at` (the edit it shows), `expires_at` (+7 days). Retry: a failed one again, same snapshot (409/410/429). Download: `{url, filename, expires_at}` signed link (relative: prefix `VITE_API_URL`), the file is an attachment with Range (plays in `<video>`)                                                                                                                                                                                                   |
@@ -255,6 +287,31 @@ once loaded); the screen is keyed by video, so creating the reel doesn't remount
   step. In 9:16 a selected or moving text shows where TikTok / Reels put their buttons
   (a hint). Not interactive in full screen. The 16:9 frame is always 16:9 in Edit
   (other footage letterboxed, like the export).
+- **Scoreboard overlay (type `score`):** the same box with the `Scoreboard` as its
+  content (no text editing). "Add scoreboard" (scored matches, one per reel:
+  `addOverlay` refuses a second) puts it over the whole reel at x 0, y 0 (the safe
+  margin moves it into the top-left corner at any size) and size 0.03. Cutting makes
+  parts, which the backend refuses to overlap: `timeLimits` / `keepWithin` keep a
+  part between its neighbours, in the reducer and while dragging (`limits` in
+  `dragOverlayEdge` / `dragOverlayMove`). Its numbers: `boardAt(score, time)` at the
+  video's time, i.e. the SOURCE time of the clip under the playhead, the backend's
+  `app/scoring/scoreboard.py` rule (nothing before the match, during a rally the
+  score going into it, from its end the new one; after a game's last point that
+  game's final score with the games updated until the next rally starts, then 0-0:
+  `intoRally`). Names stay with teams (near/far = sides at the match's start); the
+  quick check's "Who won the last point?" shows each name with the side it stands on
+  NOW (`team_sides` from the backend, which follows the decoded end changes), and
+  "Did the players switch ends after game 1?" (kind `switched_ends`, Yes/No, sent with
+  its `change`) when the backend isn't sure the players changed ends (or the match setting
+  `players_switch_ends` yes/no is contradicted by the serves), and "The score doesn't add
+  up with the final scores you entered. Check them?" (kind `final_scores`: the backend
+  ignored `games_played` / `final_scores`; "Remove them" answers `clear`). The match
+  facts (`players_switch_ends`, `games_played`, `final_scores`) are PATCHed on the video;
+  no UI for them yet. Shared fixture `tests/fixtures/scoreboard/boards.json` (the
+  backend's, copied unchanged; checked in `score.test.ts` against `boardAt` at ~190
+  moments): regenerate in the backend (`UPDATE_SCOREBOARD_FIXTURE=1 uv run pytest
+  tests/scoring/test_scoreboard.py`) and copy it here. Where there's none, an
+  editor-only "No score here" outline.
 - **Overlay track (`EditPanel.tsx`):** under the clips, a bar per overlay in reel
   time (lanes when they overlap). The selected bar has pink edge handles
   (`dragOverlayEdge`: 0.1 s, snaps to where clips meet within 10 px, ≥ 0.3 s); any bar
@@ -299,12 +356,50 @@ once loaded); the screen is keyed by video, so creating the reel doesn't remount
   draws only tiles near the view, rally rows load theirs when scrolled into view.
   Without a strip (older videos) everything falls back to the drawn court.
 
+- **Scoring (`components/Score/`):** `score.ts` (pure: team names, `scoreAt` = the
+  score at a moment like TV and the export's board, `board`, `headline`, the list's
+  games and missed points, `proposedBounds`), `queries.ts` (`["videos", id, "score"]`
+  and its `"questions"`, polled while `evidence` is pending; `invalidateScore` after
+  answers and rally fixes: the backend re-decodes by itself), `useMatchScore` (the
+  flow in Highlights by `score_status`: "Add the score?" for doubles without it → the
+  confirm card with Change (Start / End per row) → the scored view; it gives
+  HighlightsPanel a card and `RowScoring`: dividers, chips, faded rows), `Scoreboard`,
+  `ScoreParts`, and `QuickCheck` (route `/videos/$id/check`: the questions as they
+  were when it opened, one at a time, each answer sent right away, new ones appended;
+  skipped ones stay open: "questions left" in the scored view). Flip = PUT with the
+  other team; a "No point" chip counts the rally (`real_rally: real`); "They're fine"
+  confirms each unsure point (its winner, or `not_a_point`). Teams change ends:
+  `sidesOf` / `sidesByRally` / `sidesByGame` (from each point's `winner` +
+  `winner_side`; a game's sides from its first point) give who's where; side hints
+  name the game ("Far side in game 2"), the game dividers say who's nearest the
+  camera, and `end_changes` (decoded, or answered: `switched_ends` questions with
+  their `change`) put "Ends changed at 11" in game 3. After each answer the quick
+  check takes the API's versions of the questions still to come (an answer can move
+  the teams in them).
+  Match facts (`components/Videos/MatchFacts.tsx`): `players_switch_ends`
+  (yes / no / unsure: the setting decides every end change, `decided_by: "setting"`;
+  a quick-check answer overrides it for that change; the backend asks a
+  `switched_ends` question when the serves strongly contradict the setting),
+  `games_played` and `final_scores` (constraints; `facts: "ignored"` + a
+  `final_scores` question when no score fits them: Remove them = answer `clear`,
+  Fix them = `FactsDialog`, a PATCH). Upload doesn't take them as form fields: the
+  upload screen PATCHes them right after (a failure there only toasts); the confirm
+  step sends them with the bounds. `isFinalScore` repeats the backend's rule only to
+  say so while typing. The upload's
+  `MatchSettings` sends the match fields (Doubles with scoring on by default).
+
 E2E tests use real data: `seedAnalysis()` (tests/utils/videos.ts) calls the backend's
 development-only `POST /private/videos/{id}/analysis` to finish a video with given
 rallies (and optionally the thumbnail strip), the way the worker does.
 Exports likewise: `setExportState()` (`POST /private/exports/{id}/state`: processing
 at a progress, or failed with a reason) and `renderExport()` (`…/render`: a real MP4
 with the worker's ffmpeg renderer, inside the request), so no worker is needed.
+Scoring likewise: `seedScoreMatch()` (`POST /private/videos/{id}/score-match`: a
+doubles match with given winners, a rally every 20 s from 10 s, and the serve evidence
+a perfect read gives; options hide a point, blank a serve, shorten a rally) on the 5
+min `MATCH_CLIP`; the real decoder scores it, no worker. `exportScoreboard()`
+(`GET /private/exports/{id}/scoreboard`) gives the numbers an export draws (the
+worker's own resolution); the render fixture resolves score overlays like the worker.
 `tests/utils/frames.ts` reads frames of exported MP4s with ffmpeg on the test machine
 (the test browsers can't decode H.264): the overlay spec exports the reel with and
 without its text and checks the changed box against the preview's. CI installs

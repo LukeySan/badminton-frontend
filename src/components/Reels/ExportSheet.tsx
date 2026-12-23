@@ -3,6 +3,7 @@ import { Download, RotateCw, Share, Trash2, Upload } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import type { ExportPublic, VideoPublic } from "@/client"
+import { useReleasingRef } from "@/components/Player/releaseVideo"
 import { Button } from "@/components/ui/button"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { Progress } from "@/components/ui/progress"
@@ -296,6 +297,8 @@ function DoneExport({
 }) {
   const queryClient = useQueryClient()
   const [preview, setPreview] = useState(previewFirst)
+  // Closing the sheet (or the preview) closes the file's connection
+  const releasingRef = useReleasingRef()
   const link = useQuery(exportLinkQueryOptions(item.id))
   // Read the file ahead for Share (see exportFileQueryOptions), where it can help.
   // Not in the app: it shares a native download (shareExport).
@@ -342,6 +345,7 @@ function DoneExport({
           // A real file: the browser's own controls (and full screen) are fine here.
           // biome-ignore lint/a11y/useMediaCaption: match footage without speech; the reel's captions are burned into the file
           <video
+            ref={releasingRef}
             data-testid="export-preview"
             src={link.data.url}
             controls

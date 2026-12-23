@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Score · Quick rally check</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#101017}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #191923; color: #DEFFF2; font-family: Manrope, system-ui, sans-serif; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 4px; height: 56px; box-sizing: border-box; flex-shrink: 0">
+    <button aria-label="Close" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; color: #DEFFF2">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+      <span style="font-size: 15px; font-weight: 800">Quick check before scoring</span>
+      <span style="font-size: 12px; color: #9DB8AC">{{progressText}}</span>
+    </div>
+  </header>
+  <div style="height: 4px; margin: 0 16px 10px; border-radius: 2px; background: #2A2A36; overflow: hidden; flex-shrink: 0"><div style="{{bar}}"></div></div>
+
+  <div style="position: relative; width: 390px; height: 219px; flex-shrink: 0; background: #03440C; overflow: hidden">
+    <svg width="390" height="219" viewBox="0 0 390 219" fill="none" stroke="#399E5A" stroke-width="2" aria-hidden="true">
+      <path d="M128 52 L262 52 L366 206 L24 206 Z"></path><path d="M100 110 L290 110"></path><path d="M195 52 L195 206"></path><path d="M86 120 L304 120" stroke="#DEFFF2" stroke-width="3"></path>
+    </svg>
+    <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+      <div style="position: absolute; left: 10px; top: 10px; padding: 3px 9px; border-radius: 8px; background: #FF3366; color: #191923; font-size: 12px; font-weight: 800">{{tag}}</div>
+      <div style="position: absolute; right: 10px; top: 10px; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(25,25,35,0.8); color: #DEFFF2; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 5px">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"></path></svg>
+        Looping {{loopLen}}
+      </div>
+    </sc-if>
+  </div>
+  <div style="padding: 8px 16px 0; flex-shrink: 0">
+    <div style="position: relative; height: 10px; border-radius: 5px; background: #2A2A36">
+      <div style="{{windowStyle}}"></div>
+    </div>
+  </div>
+
+  <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+    <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 16px 28px; gap: 12px">
+      <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #9DB8AC">{{kind}}</span>
+      <span style="font-size: 22px; font-weight: 800; line-height: 1.2">{{question}}</span>
+      <span style="font-size: 13px; color: #9DB8AC; line-height: 1.4">{{help}}</span>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px">
+        <sc-for list="{{answers}}" as="a" hint-placeholder-count="2">
+          <button onClick="{{a.pick}}" style="{{a.style}}">
+            <span style="font-size: 16px; font-weight: 800">{{a.label}}</span>
+            <span style="font-size: 12px; font-weight: 600; opacity: 0.8">{{a.sub}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <button onClick="{{back}}" style="height: 40px; padding: 0 8px; border: none; background: transparent; color: #9DB8AC; font-size: 13px; font-weight: 700">Back</button>
+        <button onClick="{{skip}}" style="height: 40px; padding: 0 8px; border: none; background: transparent; color: #9DB8AC; font-size: 13px; font-weight: 700">Not sure, skip</button>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center">
+      <span style="width: 56px; height: 56px; border-radius: 999px; background: #399E5A; color: #191923; display: flex; align-items: center; justify-content: center">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 7"></path></svg>
+      </span>
+      <span style="font-size: 20px; font-weight: 800">Rallies checked</span>
+      <span style="font-size: 13px; color: #9DB8AC; line-height: 1.4">{{doneText}}</span>
+      <button onClick="{{restart}}" style="margin-top: 8px; height: 48px; padding: 0 22px; border: none; border-radius: 14px; background: #399E5A; color: #191923; font-size: 15px; font-weight: 800">See the score</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { i: 0, answers: {} }; }
+  renderVals() {
+    var self = this, S = this.state;
+    var Q = [
+      { kind: 'Real rally?', tag: 'Rally 12', q: 'Was this a real point?', help: 'It’s short and nobody seemed set for a serve. If it was a warm-up hit or a let, it doesn’t count.', a: [['Real point', 'Counts toward the score'], ['Not a point', 'Warm-up, let or practice']], at: 0.18, w: 0.012, len: '0:06' },
+      { kind: 'Missed a point?', tag: 'Between rally 23 and 24', q: 'Was there a point we missed here?', help: 'There’s a 24-second gap and the players set up for a serve twice.', a: [['Yes, a point', 'We’ll add a rally here'], ['No', 'Just a break']], at: 0.34, w: 0.02, len: '0:24' },
+      { kind: 'Real rally?', tag: 'Rally 41', q: 'Was this a real point?', help: 'Only 1.2 seconds long. A serve fault counts as a point.', a: [['Real point', 'Counts toward the score'], ['Not a point', 'Warm-up, let or practice']], at: 0.58, w: 0.008, len: '0:05' },
+      { kind: 'Missed a point?', tag: 'Between rally 55 and 56', q: 'Was there a point we missed here?', help: 'A 19-second gap with a serve set-up in the middle.', a: [['Yes, a point', 'We’ll add a rally here'], ['No', 'Just a break']], at: 0.77, w: 0.016, len: '0:19' },
+      { kind: 'Last point', tag: 'Rally 71', q: 'Who won the last point?', help: 'There’s no next serve to tell us.', a: [['Britney & Mai', 'Near side'], ['Ken & Joe', 'Far side']], at: 0.97, w: 0.012, len: '0:09' }
+    ];
+    var done = S.i >= Q.length, q = Q[Math.min(S.i, Q.length - 1)];
+    var answered = Object.keys(S.answers).length;
+    return {
+      progressText: done ? 'All done' : (S.i + 1) + ' of ' + Q.length + ' · about ' + (Q.length - S.i) * 10 + ' seconds left',
+      bar: 'height:100%;background:#399E5A;width:' + (Math.min(S.i, Q.length) / Q.length * 100) + '%',
+      notDone: !done, done: done,
+      tag: q.tag, loopLen: q.len, kind: q.kind, question: q.q, help: q.help,
+      windowStyle: 'position:absolute;top:-3px;bottom:-3px;border-radius:4px;background:#FF3366;left:' + (q.at * 100) + '%;width:max(6px,' + (q.w * 100) + '%)',
+      answers: q.a.map(function (a, k) {
+        var chosen = S.answers[S.i] === k;
+        return { label: a[0], sub: a[1],
+          style: 'min-height:68px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px;' + (k === 0 ? 'border:none;background:#DEFFF2;color:#191923' : 'border:1.5px solid #34343F;background:#23232F;color:#DEFFF2') + (chosen ? ';box-shadow:0 0 0 3px #FF3366' : ''),
+          pick: function () { var A = Object.assign({}, S.answers); A[S.i] = k; self.setState({ answers: A, i: S.i + 1 }); } };
+      }),
+      back: function () { self.setState({ i: Math.max(0, S.i - 1) }); },
+      skip: function () { self.setState({ i: S.i + 1 }); },
+      doneText: 'You answered ' + answered + ' of ' + Q.length + '. We’ll work out the score from the serves now, and mark any point we’re still unsure about.',
+      restart: function () { self.setState({ i: 0, answers: {} }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -21,6 +21,7 @@ import { Route as LayoutRecordingTipsRouteImport } from './routes/_layout/record
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
 import { Route as LayoutUploadRouteImport } from './routes/_layout/upload'
 import { Route as LayoutVideosIdIndexRouteImport } from './routes/_layout/videos/$id/index'
+import { Route as LayoutVideosIdCheckRouteImport } from './routes/_layout/videos/$id/check'
 import { Route as LayoutVideosIdCourtRouteImport } from './routes/_layout/videos/$id/court'
 import { Route as LayoutVideosIdReelsReelIdRouteImport } from './routes/_layout/videos/$id/reels/$reelId'
 
@@ -83,6 +84,11 @@ const LayoutVideosIdIndexRoute = LayoutVideosIdIndexRouteImport.update({
   path: '/videos/$id/',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutVideosIdCheckRoute = LayoutVideosIdCheckRouteImport.update({
+  id: '/videos/$id/check',
+  path: '/videos/$id/check',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutVideosIdCourtRoute = LayoutVideosIdCourtRouteImport.update({
   id: '/videos/$id/court',
   path: '/videos/$id/court',
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/recording-tips': typeof LayoutRecordingTipsRoute
   '/settings': typeof LayoutSettingsRoute
   '/upload': typeof LayoutUploadRoute
+  '/videos/$id/check': typeof LayoutVideosIdCheckRoute
   '/videos/$id/court': typeof LayoutVideosIdCourtRoute
   '/videos/$id/': typeof LayoutVideosIdIndexRoute
   '/videos/$id/reels/$reelId': typeof LayoutVideosIdReelsReelIdRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByTo {
   '/settings': typeof LayoutSettingsRoute
   '/upload': typeof LayoutUploadRoute
   '/': typeof LayoutIndexRoute
+  '/videos/$id/check': typeof LayoutVideosIdCheckRoute
   '/videos/$id/court': typeof LayoutVideosIdCourtRoute
   '/videos/$id': typeof LayoutVideosIdIndexRoute
   '/videos/$id/reels/$reelId': typeof LayoutVideosIdReelsReelIdRoute
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/upload': typeof LayoutUploadRoute
   '/_layout/': typeof LayoutIndexRoute
+  '/_layout/videos/$id/check': typeof LayoutVideosIdCheckRoute
   '/_layout/videos/$id/court': typeof LayoutVideosIdCourtRoute
   '/_layout/videos/$id/': typeof LayoutVideosIdIndexRoute
   '/_layout/videos/$id/reels/$reelId': typeof LayoutVideosIdReelsReelIdRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
     | '/recording-tips'
     | '/settings'
     | '/upload'
+    | '/videos/$id/check'
     | '/videos/$id/court'
     | '/videos/$id/'
     | '/videos/$id/reels/$reelId'
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/upload'
     | '/'
+    | '/videos/$id/check'
     | '/videos/$id/court'
     | '/videos/$id'
     | '/videos/$id/reels/$reelId'
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/_layout/settings'
     | '/_layout/upload'
     | '/_layout/'
+    | '/_layout/videos/$id/check'
     | '/_layout/videos/$id/court'
     | '/_layout/videos/$id/'
     | '/_layout/videos/$id/reels/$reelId'
@@ -286,6 +298,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutVideosIdIndexRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/videos/$id/check': {
+      id: '/_layout/videos/$id/check'
+      path: '/videos/$id/check'
+      fullPath: '/videos/$id/check'
+      preLoaderRoute: typeof LayoutVideosIdCheckRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/videos/$id/court': {
       id: '/_layout/videos/$id/court'
       path: '/videos/$id/court'
@@ -309,6 +328,7 @@ interface LayoutRouteChildren {
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutUploadRoute: typeof LayoutUploadRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
+  LayoutVideosIdCheckRoute: typeof LayoutVideosIdCheckRoute
   LayoutVideosIdCourtRoute: typeof LayoutVideosIdCourtRoute
   LayoutVideosIdIndexRoute: typeof LayoutVideosIdIndexRoute
   LayoutVideosIdReelsReelIdRoute: typeof LayoutVideosIdReelsReelIdRoute
@@ -320,6 +340,7 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutUploadRoute: LayoutUploadRoute,
   LayoutIndexRoute: LayoutIndexRoute,
+  LayoutVideosIdCheckRoute: LayoutVideosIdCheckRoute,
   LayoutVideosIdCourtRoute: LayoutVideosIdCourtRoute,
   LayoutVideosIdIndexRoute: LayoutVideosIdIndexRoute,
   LayoutVideosIdReelsReelIdRoute: LayoutVideosIdReelsReelIdRoute,

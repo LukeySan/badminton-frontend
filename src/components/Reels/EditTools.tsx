@@ -5,6 +5,7 @@ import {
   Scissors,
   Timer,
   Trash2,
+  Trophy,
   Type,
 } from "lucide-react"
 import type { ReactNode } from "react"
@@ -17,9 +18,9 @@ import type { Clip, ReelFormat } from "./reelEdit"
  * is a callback that goes through the reducer. (Moving a clip is on the timeline:
  * press and hold it.)
  *
- * Two sets: the clip tools (Cut, Delete, Slow-mo, Text, Format), and while an overlay
- * is selected its own (Edit text, Cut, Delete, Done). Selecting a clip brings the
- * clip tools back.
+ * Two sets: the clip tools (Cut, Delete, Slow-mo, Text, Scoreboard for a scored
+ * match, Format), and while an overlay is selected its own (Edit text for a text,
+ * Cut, Delete, Done). Selecting a clip brings the clip tools back.
  */
 export function EditTools({
   format,
@@ -27,10 +28,12 @@ export function EditTools({
   name,
   canCut,
   canAddText,
+  scoreboard,
   onCut,
   onDelete,
   onToggleSlowMo,
   onAddText,
+  onAddScoreboard,
   onToggleFormat,
 }: {
   format: ReelFormat
@@ -42,11 +45,18 @@ export function EditTools({
   canCut: boolean
   /** Below the reel's overlay limit (the hint above says why not). */
   canAddText: boolean
+  /**
+   * The scoreboard tool: hidden (the video isn't scored), "add" or "added" (one
+   * per reel; cut it into parts on the timeline).
+   */
+  scoreboard: "hidden" | "add" | "added"
   onCut: () => void
   onDelete: () => void
   onToggleSlowMo: () => void
   /** Text: a new text overlay at the playhead, typed into right away. */
   onAddText: () => void
+  /** Scoreboard: the match's score over the whole reel, top-left. */
+  onAddScoreboard: () => void
   onToggleFormat: () => void
 }) {
   const hasClip = clip !== undefined
@@ -81,6 +91,19 @@ export function EditTools({
         disabled={!canAddText}
         onClick={onAddText}
       />
+      {scoreboard !== "hidden" && (
+        <Tool
+          label="Scoreboard"
+          ariaLabel={
+            scoreboard === "added"
+              ? "Add scoreboard (the reel has one)"
+              : "Add scoreboard"
+          }
+          icon={<Trophy />}
+          disabled={scoreboard === "added" || !canAddText}
+          onClick={onAddScoreboard}
+        />
+      )}
       <Tool
         label={format}
         ariaLabel={`Format ${format}`}
@@ -91,14 +114,16 @@ export function EditTools({
   )
 }
 
-/** The tools for the selected overlay (a text). */
+/** The tools for the selected overlay (a text, or the scoreboard: no text to edit). */
 export function OverlayTools({
+  kind,
   canCut,
   onEditText,
   onCut,
   onDelete,
   onDone,
 }: {
+  kind: "text" | "score"
   /** The playhead is inside the overlay, at least 0.3 s from its start and end. */
   canCut: boolean
   onEditText: () => void
@@ -107,11 +132,13 @@ export function OverlayTools({
   onDone: () => void
 }) {
   return (
-    <ToolRow label="Text tools">
-      <Tool label="Edit text" icon={<PencilLine />} onClick={onEditText} />
+    <ToolRow label={kind === "score" ? "Scoreboard tools" : "Text tools"}>
+      {kind === "text" && (
+        <Tool label="Edit text" icon={<PencilLine />} onClick={onEditText} />
+      )}
       <Tool
         label="Cut"
-        ariaLabel="Cut the text at the playhead"
+        ariaLabel={`Cut the ${kind === "score" ? "scoreboard" : "text"} at the playhead`}
         icon={<Scissors />}
         primary
         disabled={!canCut}
@@ -119,7 +146,7 @@ export function OverlayTools({
       />
       <Tool
         label="Delete"
-        ariaLabel="Delete the text"
+        ariaLabel={`Delete the ${kind === "score" ? "scoreboard" : "text"}`}
         icon={<Trash2 />}
         onClick={onDelete}
       />

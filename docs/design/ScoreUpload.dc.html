@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Upload · Track the score</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#101017}
+button,input{font-family:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #191923; color: #DEFFF2; font-family: Manrope, system-ui, sans-serif; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 4px; height: 56px; box-sizing: border-box; flex-shrink: 0">
+    <button aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; color: #DEFFF2">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </button>
+    <span style="font-size: 18px; font-weight: 800">Upload a match</span>
+  </header>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 16px; background: #23232F">
+      <span style="width: 96px; height: 54px; border-radius: 10px; background: #03440C; flex-shrink: 0; display: block; overflow: hidden">
+        <svg width="96" height="54" viewBox="0 0 96 54" fill="none" stroke="#399E5A" stroke-width="1.2" aria-hidden="true"><path d="M32 12 L64 12 L90 50 L6 50 Z"></path><path d="M24 27 L72 27" stroke="#DEFFF2"></path></svg>
+      </span>
+      <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+        <span style="font-size: 14px; font-weight: 800">IMG_4182.MOV</span>
+        <span style="font-size: 12px; color: #9DB8AC">21:24 · 1080p · 2.1 GB</span>
+      </span>
+    </div>
+
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; font-weight: 700; color: #9DB8AC">Title</span>
+      <input value="Saturday doubles" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #34343F; background: #191923; color: #DEFFF2; font-size: 15px">
+    </label>
+
+    <div style="padding: 14px; border-radius: 16px; background: #23232F; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 0">
+            <span style="font-size: 12px; font-weight: 700; color: #9DB8AC">Match type</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 12px; background: #191923">
+              <sc-for list="{{types}}" as="t" hint-placeholder-count="2">
+                <button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; font-weight: 800">Track the score</span>
+          <span style="font-size: 12px; color: #9DB8AC; line-height: 1.35">{{switchHelp}}</span>
+        </span>
+        <button role="switch" aria-checked="{{onAria}}" aria-label="Track the score" aria-disabled="{{disAria}}" onClick="{{toggle}}" style="{{switchStyle}}"><span style="{{knob}}"></span></button>
+      </div>
+      <sc-if value="{{on}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 4px; border-top: 1px solid #34343F">
+          <label style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 12px; font-weight: 700; color: #9DB8AC">Near side (closest to the camera)</span>
+            <input value="{{nameA}}" placeholder="Side A" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #34343F; background: #191923; color: #DEFFF2; font-size: 15px">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 12px; font-weight: 700; color: #9DB8AC">Far side</span>
+            <input value="{{nameB}}" placeholder="Side B" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #34343F; background: #191923; color: #DEFFF2; font-size: 15px">
+          </label>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 12px; font-weight: 700; color: #9DB8AC">Who served first? <span style="font-weight: 600">(optional)</span></span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 3px; border-radius: 12px; background: #191923">
+              <sc-for list="{{servers}}" as="s" hint-placeholder-count="3">
+                <button onClick="{{s.pick}}" style="{{s.style}}">{{s.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+          <span style="font-size: 12px; color: #9DB8AC; line-height: 1.35">After we find the rallies, you'll confirm where the match starts and ends, so warm-up doesn't count.</span>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="flex-shrink: 0; padding: 12px 16px 28px; border-top: 1px solid #2A2A36">
+    <button style="width: 100%; height: 48px; border: none; border-radius: 14px; background: #399E5A; color: #191923; font-size: 15px; font-weight: 800">Upload and find rallies</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { on: true, type: 'doubles', server: 'unsure' }; }
+  renderVals() {
+    var self = this, S = this.state;
+    function seg(on) { return 'height:36px;border:none;border-radius:9px;font-size:13px;' + (on ? 'background:#DEFFF2;color:#191923;font-weight:800' : 'background:transparent;color:#9DB8AC;font-weight:700'); }
+    return {
+      on: S.on && S.type === 'doubles', onAria: (S.on && S.type === 'doubles') ? 'true' : 'false', disAria: S.type === 'singles' ? 'true' : 'false',
+      switchHelp: S.type === 'singles' ? 'Score tracking for singles is coming soon.' : 'We\u2019ll work out who won each point. You can also add it later.',
+      toggle: function () { if (S.type === 'singles') return; self.setState({ on: !S.on }); },
+      switchStyle: 'position:relative;flex-shrink:0;width:52px;height:32px;border:none;border-radius:999px;padding:0;' + (S.type === 'singles' ? 'background:#34343F;opacity:0.6' : S.on ? 'background:#399E5A' : 'background:#5E6E67'),
+      knob: 'position:absolute;top:3px;width:26px;height:26px;border-radius:999px;background:#DEFFF2;transition:left .15s;left:' + ((S.on && S.type === 'doubles') ? '23px' : '3px'),
+      types: [{ v: 'singles', label: 'Singles' }, { v: 'doubles', label: 'Doubles' }].map(function (t) { return { label: t.label, style: seg(S.type === t.v), pick: function () { self.setState({ type: t.v }); } }; }),
+      nameA: S.type === 'doubles' ? 'Britney & Mai' : 'Britney',
+      nameB: S.type === 'doubles' ? 'Ken & Joe' : 'Ken',
+      servers: [{ v: 'A', label: 'Near side' }, { v: 'B', label: 'Far side' }, { v: 'unsure', label: 'Not sure' }].map(function (t) { return { label: t.label, style: seg(S.server === t.v), pick: function () { self.setState({ server: t.v }); } }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

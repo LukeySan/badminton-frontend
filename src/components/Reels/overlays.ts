@@ -1,4 +1,7 @@
-import type { TextOverlay as ApiTextOverlay } from "@/client"
+import type {
+  ScoreOverlay as ApiScoreOverlay,
+  TextOverlay as ApiTextOverlay,
+} from "@/client"
 
 // Overlays (edit list v6): things drawn on top of the reel, on the reel's own
 // timeline. Each has an id, a time span in REEL seconds (clips back to back, slow-mo
@@ -6,16 +9,20 @@ import type { TextOverlay as ApiTextOverlay } from "@/client"
 // as fractions of the output frame) and a size (font size as a fraction of the
 // frame's height). Drawn in list order, later ones on top.
 //
-// Types: "text" now. "score" is reserved by the backend (same timing, position and
-// size; no stored content, it will show the scored match's score): it will reuse
-// the overlay box with its own renderer and no text editing.
+// Types: "text", and "score" (the match's scoreboard: no stored content, the export
+// fills in the score at the source time underneath). The editor shows and edits
+// text; score overlays in a reel are kept as they are (adding them comes later, with
+// the overlay box and the Scoreboard component as their renderer).
 //
 // The geometry below is the export's (backend worker/caption_image.py): the preview
 // must put every box exactly where the exported video will have it.
 
-export type TextOverlay = ApiTextOverlay & { size: number }
-/** Every overlay type (one for now). */
-export type Overlay = TextOverlay
+export type TextOverlay = ApiTextOverlay & { type: "text"; size: number }
+export type ScoreOverlay = ApiScoreOverlay & { type: "score"; size: number }
+/** Every overlay type. */
+export type Overlay = TextOverlay | ScoreOverlay
+export const isText = (overlay: Overlay): overlay is TextOverlay =>
+  overlay.type === "text"
 export type OverlayType = Overlay["type"]
 
 /** Most overlays in a reel (the backend's MAX_OVERLAYS). */
@@ -273,4 +280,83 @@ export function cutOverlay(
   const out = [...overlays]
   out.splice(i, 1, { ...overlay, end: t }, { ...overlay, id: newId, start: t })
   return out
+}
+
+// --- The scoreboard (type "score") ----------------------------------------------------
+
+/** A new scoreboard's size: the smallest allowed (a TV-sized board at 16:9). */
+export const SCORE_SIZE_DEFAULT = OVERLAY_SIZE.min
+
+export const isScore = (overlay: Overlay): overlay is ScoreOverlay =>
+  overlay.type === "score"
+
+/** The reel has its scoreboard (one per reel: cutting it makes parts of it). */
+export const hasScoreboard = (overlays: Overlay[]) => overlays.some(isScore)
+
+/**
+ * A new scoreboard over the whole reel, in the top-left corner: centred on the
+ * frame's corner, which the safe margin moves it in from (at any size and format).
+ */
+export function newScoreOverlay({
+  id,
+  length,
+}: {
+  id: string
+  length: number
+}): ScoreOverlay {
+  return {
+    id,
+    type: "score",
+    start: 0,
+    end: Math.max(MIN_OVERLAY, round1(length)),
+    x: 0,
+    y: 0,
+    size: SCORE_SIZE_DEFAULT,
+  }
+}
+
+/**
+ * Where a scoreboard part may be in time: its parts can't overlap (the backend
+ * refuses that), so between the parts before and after it (the reel's start and end
+ * otherwise). Other types: the whole reel.
+ */
+export function timeLimits(
+  overlays: Overlay[],
+  id: string,
+  length: number,
+): { lo: number; hi: number } {
+  const overlay = overlays.find((o) => o.id === id)
+  const hi = length > 0 ? round1(length) : Number.POSITIVE_INFINITY
+  if (!overlay || !isScore(overlay)) return { lo: 0, hi }
+  const others = overlays.filter((o) => isScore(o) && o.id !== id)
+  return {
+    lo: Math.max(
+      0,
+      ...others.filter((o) => o.end <= overlay.start + 1e-9).map((o) => o.end),
+    ),
+    hi: Math.min(
+      hi,
+      ...others
+        .filter((o) => o.start >= overlay.end - 1e-9)
+        .map((o) => o.start),
+    ),
+  }
+}
+
+/** A span kept inside [lo, hi]: a move slides (keeping its length), an edge stops. */
+export function keepWithin(
+  span: { start: number; end: number },
+  old: { start: number; end: number },
+  { lo, hi }: { lo: number; hi: number },
+): { start: number; end: number } {
+  const moved = span.start !== old.start && span.end !== old.end
+  if (moved) {
+    const length = span.end - span.start
+    const start = Math.min(Math.max(span.start, lo), hi - length)
+    return { start: round1(start), end: round1(start + length) }
+  }
+  return {
+    start: round1(Math.max(span.start, lo)),
+    end: round1(Math.min(span.end, hi)),
+  }
 }

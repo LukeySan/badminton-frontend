@@ -114,10 +114,14 @@ jobs:
       - name: Start the API
         timeout-minutes: 2
         working-directory: backend/backend
+        # Like scripts/e2e-api.sh: several workers (a request that renders an MP4
+        # doesn't hold up the others), CORS for the e2e app on :5175
+        env:
+          FRONTEND_HOST: http://localhost:5175
         run: |
-          nohup uv run fastapi run --port 8000 > "$RUNNER_TEMP/api.log" 2>&1 &
+          nohup uv run fastapi run --port 8001 --workers 4 > "$RUNNER_TEMP/api.log" 2>&1 &
           for i in $(seq 1 60); do
-            curl -sf http://localhost:8000/api/v1/utils/health-check/ && exit 0
+            curl -sf http://localhost:8001/api/v1/utils/health-check/ && exit 0
             sleep 1
           done
           cat "$RUNNER_TEMP/api.log"; exit 1
@@ -144,20 +148,24 @@ jobs:
       - name: Build and serve the app
         timeout-minutes: 3
         working-directory: frontend
+        env:
+          VITE_API_URL: http://localhost:8001
         run: |
           bun run build
-          nohup bunx vite preview --port 5173 --strictPort > "$RUNNER_TEMP/preview.log" 2>&1 &
+          nohup bunx vite preview --port 5175 --strictPort > "$RUNNER_TEMP/preview.log" 2>&1 &
           for i in $(seq 1 30); do
-            curl -sf http://localhost:5173/ > /dev/null && exit 0
+            curl -sf http://localhost:5175/ > /dev/null && exit 0
             sleep 1
           done
           cat "$RUNNER_TEMP/preview.log"; exit 1
+      # The suite in parallel, then the @render tests (MP4s) one at a time
       - name: Playwright (Chromium + WebKit)
-        timeout-minutes: 15
-        run: bunx playwright test
+        timeout-minutes: 20
+        run: bash scripts/e2e.sh chromium webkit iphone
         working-directory: frontend
         env:
-          PLAYWRIGHT_BASE_URL: http://localhost:5173
+          PLAYWRIGHT_BASE_URL: http://localhost:5175
+          E2E_API_URL: http://localhost:8001
 
       - name: Upload Playwright report
         if: failure()

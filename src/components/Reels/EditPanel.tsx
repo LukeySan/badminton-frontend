@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react"
+import { Plus, Trophy } from "lucide-react"
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -17,7 +17,7 @@ import type { RallyPublic } from "@/client"
 import { isMaybe } from "@/components/Player/rallies"
 import { formatDuration, formatPlayhead } from "@/lib/format"
 import { capturePointer, cn } from "@/lib/utils"
-import type { Overlay } from "./overlays"
+import { type Overlay, timeLimits } from "./overlays"
 import { ReorderStrip } from "./ReorderStrip"
 import {
   type Clip,
@@ -186,15 +186,21 @@ export function EditPanel({
     }
   }, [])
 
+  // A bar per overlay (texts and the scoreboard's parts), in lanes where they overlap
   const lanes = useMemo(() => overlayLanes(edit.overlays), [edit.overlays])
   const laneCount = edit.overlays.length > 0 ? Math.max(...lanes) + 1 : 0
+  const selectedType = edit.overlays.find(
+    (o) => o.id === selectedOverlayId,
+  )?.type
 
   const hint = moving ? (
     "Drag it where you want it and let go. The other clips make room."
   ) : overlayDrag === "move" ? (
     "Drag it to when it should show and let go. Snaps to where clips meet."
   ) : overlayDrag ? (
-    "Drag to change when the text shows. Snaps to where clips meet."
+    "Drag to change when it shows. Snaps to where clips meet."
+  ) : selectedType === "score" ? (
+    "Drag the scoreboard on the video to move it. Pinch or drag its corner to resize. Pink edges: when it shows."
   ) : selectedOverlayId ? (
     "Drag the text on the video to move it. Pinch or drag its corner to resize, double-tap to edit. Pink edges: when it shows."
   ) : drag ? (
@@ -340,6 +346,8 @@ type OverlayGesture = {
   startX: number
   origin: Span
   span: Span
+  /** Where it may go (a scoreboard part: between its neighbours). */
+  limits: { lo: number; hi: number }
 }
 
 /**
@@ -713,6 +721,7 @@ function Timeline({
         origin: lifted.origin,
         dx: event.clientX - lifted.startX,
         length: reelLength(edit),
+        limits: lifted.limits,
       })
       lifted.span = span
       setOverlayDraft({ id: lifted.id, span })
@@ -798,6 +807,7 @@ function Timeline({
       startX: clientX,
       origin,
       span: origin,
+      limits: timeLimits(overlaysRef.current, id, reelLength(edit)),
     })
   }
   /** The edge drag or move is over: one undo step (or back as it was). */
@@ -832,6 +842,7 @@ function Timeline({
       startX: event.clientX,
       origin,
       span: origin,
+      limits: timeLimits(edit.overlays, overlay.id, reelLength(edit)),
     })
     onOverlayPreview(edge === "start" ? origin.start : origin.end - 0.05)
   }
@@ -849,6 +860,7 @@ function Timeline({
       edge: gesture.kind,
       dx: event.clientX - gesture.startX,
       length: reelLength(edit),
+      limits: gesture.limits,
     })
     if (
       snapped !== undefined &&
@@ -1499,6 +1511,7 @@ function OverlayBar({
   onEdgeKey: (event: KeyboardEvent<HTMLElement>, edge: Edge) => void
 }) {
   const { overlay, span, x, w, lane } = bar
+  const score = overlay.type === "score"
   const text = overlay.type === "text" ? overlay.text : ""
   const inside = w >= 3 * BAR_HANDLE_WIDTH
   const handle = (edge: Edge) => {
@@ -1517,8 +1530,8 @@ function OverlayBar({
         tabIndex={0}
         aria-label={
           edge === "start"
-            ? "Drag to change when the text starts"
-            : "Drag to change when the text ends"
+            ? `Drag to change when the ${score ? "scoreboard" : "text"} starts`
+            : `Drag to change when the ${score ? "scoreboard" : "text"} ends`
         }
         aria-valuemin={0}
         aria-valuenow={value}
@@ -1563,7 +1576,7 @@ function OverlayBar({
         data-testid="overlay-bar"
         data-selected={selected || undefined}
         aria-pressed={selected}
-        aria-label={`Text ${bar.index + 1} of ${count}: ${text}, ${formatPlayhead(span.start)} to ${formatPlayhead(span.end)}`}
+        aria-label={`${score ? "Scoreboard" : `Text ${bar.index + 1} of ${count}: ${text}`}, ${formatPlayhead(span.start)} to ${formatPlayhead(span.end)}`}
         onClick={onTap}
         className={cn(
           "absolute inset-0 flex items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-[6px] bg-secondary px-2 text-left text-[11px] font-bold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
@@ -1571,8 +1584,17 @@ function OverlayBar({
           dragging === "move" && "shadow-letterbox/40 shadow-lg",
         )}
       >
-        <span className="shrink-0 font-extrabold">Aa</span>
-        <span className="truncate">{text}</span>
+        {score ? (
+          <>
+            <Trophy className="size-3.5 shrink-0" strokeWidth={2.4} />
+            <span className="truncate">Scoreboard</span>
+          </>
+        ) : (
+          <>
+            <span className="shrink-0 font-extrabold">Aa</span>
+            <span className="truncate">{text}</span>
+          </>
+        )}
         {selected && (
           <span className="pointer-events-none absolute inset-0 rounded-[6px] ring-2 ring-highlight ring-inset" />
         )}

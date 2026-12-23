@@ -2,7 +2,7 @@
 
 import { type Client, formDataBodySerializer, type Options as Options2, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { exportsCreateExportData, exportsCreateExportErrors, exportsCreateExportResponses, exportsDeleteExportData, exportsDeleteExportErrors, exportsDeleteExportResponses, exportsReadExportData, exportsReadExportDownloadData, exportsReadExportDownloadErrors, exportsReadExportDownloadResponses, exportsReadExportErrors, exportsReadExportFileData, exportsReadExportFileErrors, exportsReadExportFileResponses, exportsReadExportResponses, exportsReadVideoExportsData, exportsReadVideoExportsErrors, exportsReadVideoExportsResponses, exportsRetryExportData, exportsRetryExportErrors, exportsRetryExportResponses, healthHealthData, healthHealthErrors, healthHealthResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, privateRenderExportNowData, privateRenderExportNowErrors, privateRenderExportNowResponses, privateSetAnalysisData, privateSetAnalysisErrors, privateSetAnalysisResponses, privateSetExportStateData, privateSetExportStateErrors, privateSetExportStateResponses, ralliesAddRallyData, ralliesAddRallyErrors, ralliesAddRallyResponses, ralliesConfirmRallyData, ralliesConfirmRallyErrors, ralliesConfirmRallyResponses, ralliesDeleteRallyData, ralliesDeleteRallyErrors, ralliesDeleteRallyResponses, ralliesEditRallyData, ralliesEditRallyErrors, ralliesEditRallyResponses, ralliesMergeRalliesData, ralliesMergeRalliesErrors, ralliesMergeRalliesResponses, ralliesSplitRallyData, ralliesSplitRallyErrors, ralliesSplitRallyResponses, ralliesUnconfirmRallyData, ralliesUnconfirmRallyErrors, ralliesUnconfirmRallyResponses, reelsCreateReelData, reelsCreateReelErrors, reelsCreateReelResponses, reelsDeleteReelData, reelsDeleteReelErrors, reelsDeleteReelResponses, reelsReadReelData, reelsReadReelErrors, reelsReadReelResponses, reelsReadReelsData, reelsReadReelsErrors, reelsReadReelsResponses, reelsReadVideoReelData, reelsReadVideoReelErrors, reelsReadVideoReelResponses, reelsSaveVideoReelData, reelsSaveVideoReelErrors, reelsSaveVideoReelResponses, reelsUpdateReelData, reelsUpdateReelErrors, reelsUpdateReelResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses, videosDeleteVideoData, videosDeleteVideoErrors, videosDeleteVideoResponses, videosProcessVideoData, videosProcessVideoErrors, videosProcessVideoResponses, videosReadVideoData, videosReadVideoErrors, videosReadVideoFileData, videosReadVideoFileErrors, videosReadVideoFileResponses, videosReadVideoFileUrlData, videosReadVideoFileUrlErrors, videosReadVideoFileUrlResponses, videosReadVideoFrameData, videosReadVideoFrameErrors, videosReadVideoFrameResponses, videosReadVideoRalliesData, videosReadVideoRalliesErrors, videosReadVideoRalliesResponses, videosReadVideoResponses, videosReadVideosData, videosReadVideosErrors, videosReadVideosResponses, videosReadVideoThumbnailFileData, videosReadVideoThumbnailFileErrors, videosReadVideoThumbnailFileResponses, videosReadVideoThumbnailsUrlData, videosReadVideoThumbnailsUrlErrors, videosReadVideoThumbnailsUrlResponses, videosReadVideoTrajectoryData, videosReadVideoTrajectoryErrors, videosReadVideoTrajectoryResponses, videosUpdateVideoCourtData, videosUpdateVideoCourtErrors, videosUpdateVideoCourtResponses, videosUploadVideoData, videosUploadVideoErrors, videosUploadVideoResponses } from './types.gen';
+import type { exportsCreateExportData, exportsCreateExportErrors, exportsCreateExportResponses, exportsDeleteExportData, exportsDeleteExportErrors, exportsDeleteExportResponses, exportsReadExportData, exportsReadExportDownloadData, exportsReadExportDownloadErrors, exportsReadExportDownloadResponses, exportsReadExportErrors, exportsReadExportFileData, exportsReadExportFileErrors, exportsReadExportFileResponses, exportsReadExportResponses, exportsReadVideoExportsData, exportsReadVideoExportsErrors, exportsReadVideoExportsResponses, exportsRetryExportData, exportsRetryExportErrors, exportsRetryExportResponses, healthHealthData, healthHealthErrors, healthHealthResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, privateReadExportScoreboardData, privateReadExportScoreboardErrors, privateReadExportScoreboardResponses, privateRenderExportNowData, privateRenderExportNowErrors, privateRenderExportNowResponses, privateSetAnalysisData, privateSetAnalysisErrors, privateSetAnalysisResponses, privateSetExportStateData, privateSetExportStateErrors, privateSetExportStateResponses, privateSetScoreMatchData, privateSetScoreMatchErrors, privateSetScoreMatchResponses, ralliesAddRallyData, ralliesAddRallyErrors, ralliesAddRallyResponses, ralliesConfirmRallyData, ralliesConfirmRallyErrors, ralliesConfirmRallyResponses, ralliesDeleteRallyData, ralliesDeleteRallyErrors, ralliesDeleteRallyResponses, ralliesEditRallyData, ralliesEditRallyErrors, ralliesEditRallyResponses, ralliesMergeRalliesData, ralliesMergeRalliesErrors, ralliesMergeRalliesResponses, ralliesSplitRallyData, ralliesSplitRallyErrors, ralliesSplitRallyResponses, ralliesUnconfirmRallyData, ralliesUnconfirmRallyErrors, ralliesUnconfirmRallyResponses, reelsCreateReelData, reelsCreateReelErrors, reelsCreateReelResponses, reelsDeleteReelData, reelsDeleteReelErrors, reelsDeleteReelResponses, reelsReadReelData, reelsReadReelErrors, reelsReadReelResponses, reelsReadReelsData, reelsReadReelsErrors, reelsReadReelsResponses, reelsReadVideoReelData, reelsReadVideoReelErrors, reelsReadVideoReelResponses, reelsSaveVideoReelData, reelsSaveVideoReelErrors, reelsSaveVideoReelResponses, reelsUpdateReelData, reelsUpdateReelErrors, reelsUpdateReelResponses, scoreAnswerScoreQuestionsData, scoreAnswerScoreQuestionsErrors, scoreAnswerScoreQuestionsResponses, scoreReadScoreData, scoreReadScoreErrors, scoreReadScoreQuestionsData, scoreReadScoreQuestionsErrors, scoreReadScoreQuestionsResponses, scoreReadScoreResponses, scoreSetRallyWinnerData, scoreSetRallyWinnerErrors, scoreSetRallyWinnerResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses, videosDeleteVideoData, videosDeleteVideoErrors, videosDeleteVideoResponses, videosProcessVideoData, videosProcessVideoErrors, videosProcessVideoResponses, videosReadVideoData, videosReadVideoErrors, videosReadVideoFileData, videosReadVideoFileErrors, videosReadVideoFileResponses, videosReadVideoFileUrlData, videosReadVideoFileUrlErrors, videosReadVideoFileUrlResponses, videosReadVideoFrameData, videosReadVideoFrameErrors, videosReadVideoFrameResponses, videosReadVideoRalliesData, videosReadVideoRalliesErrors, videosReadVideoRalliesResponses, videosReadVideoResponses, videosReadVideosData, videosReadVideosErrors, videosReadVideosResponses, videosReadVideoThumbnailFileData, videosReadVideoThumbnailFileErrors, videosReadVideoThumbnailFileResponses, videosReadVideoThumbnailsUrlData, videosReadVideoThumbnailsUrlErrors, videosReadVideoThumbnailsUrlResponses, videosReadVideoTrajectoryData, videosReadVideoTrajectoryErrors, videosReadVideoTrajectoryResponses, videosUpdateVideoCourtData, videosUpdateVideoCourtErrors, videosUpdateVideoCourtResponses, videosUpdateVideoData, videosUpdateVideoErrors, videosUpdateVideoResponses, videosUploadVideoData, videosUploadVideoErrors, videosUploadVideoResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -321,6 +321,8 @@ export class VideosService {
      *
      * Upload a video (multipart, field `file`). Status starts as `uploaded`.
      * Limits: MAX_UPLOAD_BYTES (413) and MAX_VIDEO_MINUTES (422).
+     * Optional form fields: the match (same as PATCH /videos/{id}); track_score needs
+     * match_type doubles.
      */
     public static uploadVideo<ThrowOnError extends boolean = true>(options: Options<videosUploadVideoData, ThrowOnError>) {
         return (options.client ?? client).post<videosUploadVideoResponses, videosUploadVideoErrors, ThrowOnError>({
@@ -363,6 +365,28 @@ export class VideosService {
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/api/v1/videos/{id}',
             ...options
+        });
+    }
+    
+    /**
+     * Update Video
+     *
+     * Change the match: type, team names, first server, score tracking, and the
+     * match's first and last rally (warm-up before / practice after don't count).
+     * Only the fields sent change. Turning track_score on for a processed video starts
+     * reading the serves (a short worker job); setting the first and last rally makes
+     * the score available (GET /videos/{id}/score).
+     */
+    public static updateVideo<ThrowOnError extends boolean = true>(options: Options<videosUpdateVideoData, ThrowOnError>) {
+        return (options.client ?? client).patch<videosUpdateVideoResponses, videosUpdateVideoErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/videos/{id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
     
@@ -866,6 +890,82 @@ export class ExportsService {
     }
 }
 
+export class ScoreService {
+    /**
+     * Read Score
+     *
+     * Every rally of the match in time order: whether it was a point, who won it
+     * (teams are "near" / "far", named by their side when the match starts), how sure
+     * the decoder is, and the score after it; points the detector missed (no chapter)
+     * and the games. `unsure` rallies are the ones to check.
+     */
+    public static readScore<ThrowOnError extends boolean = true>(options: Options<scoreReadScoreData, ThrowOnError>) {
+        return (options.client ?? client).get<scoreReadScoreResponses, scoreReadScoreErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/videos/{id}/score',
+            ...options
+        });
+    }
+    
+    /**
+     * Read Score Questions
+     *
+     * What the serves can't settle, in time order (the last point last): "real
+     * rally?", "missed point?" and "who won the last point?", each with the stretch of
+     * video to loop and a short reason. Answered questions disappear; new ones can
+     * appear after answers.
+     */
+    public static readScoreQuestions<ThrowOnError extends boolean = true>(options: Options<scoreReadScoreQuestionsData, ThrowOnError>) {
+        return (options.client ?? client).get<scoreReadScoreQuestionsResponses, scoreReadScoreQuestionsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/videos/{id}/score/questions',
+            ...options
+        });
+    }
+    
+    /**
+     * Answer Score Questions
+     *
+     * Answer questions (one or several), then re-decode. real_rally: real /
+     * not_a_point (the chapter stays either way). missed_point: yes (a score-only
+     * point in the gap before rally_id, with its winner if known) / no. last_point: the
+     * team that won it. Returns the questions still open.
+     */
+    public static answerScoreQuestions<ThrowOnError extends boolean = true>(options: Options<scoreAnswerScoreQuestionsData, ThrowOnError>) {
+        return (options.client ?? client).post<scoreAnswerScoreQuestionsResponses, scoreAnswerScoreQuestionsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/videos/{id}/score/answers',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Set Rally Winner
+     *
+     * Say who won this rally (flip a point); null hands it back to the decoder. The
+     * whole match is re-decoded with it, so the scores after it follow.
+     */
+    public static setRallyWinner<ThrowOnError extends boolean = true>(options: Options<scoreSetRallyWinnerData, ThrowOnError>) {
+        return (options.client ?? client).put<scoreSetRallyWinnerResponses, scoreSetRallyWinnerErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/videos/{id}/score/rallies/{rally_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+}
+
 export class PrivateService {
     /**
      * Create User
@@ -923,6 +1023,21 @@ export class PrivateService {
     }
     
     /**
+     * Read Export Scoreboard
+     *
+     * Test fixture: the export's scoreboard pieces with the numbers the worker would
+     * draw now ({start, end, x, y, size, board} in output seconds; see
+     * app/scoring/scoreboard.py), so a test can compare them with the app's preview.
+     */
+    public static readExportScoreboard<ThrowOnError extends boolean = true>(options: Options<privateReadExportScoreboardData, ThrowOnError>) {
+        return (options.client ?? client).get<privateReadExportScoreboardResponses, privateReadExportScoreboardErrors, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/v1/private/exports/{id}/scoreboard',
+            ...options
+        });
+    }
+    
+    /**
      * Render Export Now
      *
      * Test fixture: render the export now, inside this request, with the worker's
@@ -934,6 +1049,28 @@ export class PrivateService {
             responseType: 'json',
             url: '/api/v1/private/exports/{id}/render',
             ...options
+        });
+    }
+    
+    /**
+     * Set Score Match
+     *
+     * Test fixture: finish a video as the worker would with the rallies of a doubles
+     * match with these winners (one every 20 s from 10 s, 8 s long: the backend's
+     * scoring test builder), and the serve evidence a perfect read would give, as the
+     * evidence job would store it. No evidence job is left queued, so the score is
+     * decoded from this evidence only. The video's match settings (doubles, scoring,
+     * names, first rally) are the caller's: upload form fields or PATCH.
+     */
+    public static setScoreMatch<ThrowOnError extends boolean = true>(options: Options<privateSetScoreMatchData, ThrowOnError>) {
+        return (options.client ?? client).post<privateSetScoreMatchResponses, privateSetScoreMatchErrors, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/v1/private/videos/{id}/score-match',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
 }

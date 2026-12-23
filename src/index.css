@@ -85,6 +85,7 @@
   --color-court: var(--court);
   --color-court-foreground: var(--court-foreground);
   --color-court-muted: var(--court-muted);
+  --color-court-subtle: var(--court-subtle);
   --color-court-accent: var(--court-accent);
   --color-court-ink: var(--court-ink);
   --color-court-line: var(--court-line);
@@ -100,6 +101,8 @@
   --color-highlight-text: var(--highlight-text);
   --color-highlight-text-strong: var(--highlight-text-strong);
   --color-highlight-soft: var(--highlight-soft);
+  --color-team-near: var(--team-near);
+  --color-team-far: var(--team-far);
   --color-success-text: var(--success-text);
   --color-success-soft: var(--success-soft);
   --color-sheet: var(--sheet);
@@ -136,6 +139,7 @@
   --court: #03440c;
   --court-foreground: #defff2;
   --court-muted: #b9d1c6;
+  --court-subtle: #9db8ac;
   --court-accent: #7fd69b;
   --court-ink: #191923;
   --court-line: #399e5a;
@@ -153,6 +157,9 @@
   --highlight-text: #c2184a;
   --highlight-text-strong: #b0123f;
   --highlight-soft: #fff0f4;
+  /* Scoring: the dot for who won a point (teams named by their side at the start) */
+  --team-near: #399e5a;
+  --team-far: #191923;
   --success-text: #03440c;
   --success-soft: #c6f0d6;
   --sheet: #ffffff;
@@ -186,6 +193,7 @@
   --court: #03440c;
   --court-foreground: #defff2;
   --court-muted: #b9d1c6;
+  --court-subtle: #9db8ac;
   --court-accent: #7fd69b;
   --court-ink: #191923;
   --court-line: #399e5a;
@@ -201,6 +209,8 @@
   --highlight-text: #ff8fab;
   --highlight-text-strong: #ff8fab;
   --highlight-soft: rgba(255, 51, 102, 0.12);
+  --team-near: #399e5a;
+  --team-far: #defff2;
   --success-text: #7fd69b;
   --success-soft: rgba(57, 158, 90, 0.18);
   --sheet: #20202b;

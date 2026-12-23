@@ -12,6 +12,7 @@
       "!**/playwright-report",
       "!**/playwright/.auth",
       "!**/test-results",
+      "!**/test-results-wk",
       "!**/playwright.config.ts",
       "!**/docs/**/*",
       "!**/ios/App/App/public",

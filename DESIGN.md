@@ -88,6 +88,7 @@ Custom tokens (add with `@theme inline` mappings so `bg-*` / `text-*` classes wo
 | `--court-foreground`      | `#DEFFF2`               | `#DEFFF2`             | mint text on `--court` (featured card)                                     |
 | `--court-muted`           | `#B9D1C6`               | `#B9D1C6`             | secondary text on `--court` ("out of 21:24 recorded")                      |
 | `--court-accent`          | `#7FD69B`               | `#7FD69B`             | label on `--court` ("Last match")                                          |
+| `--court-subtle`          | `#9DB8AC`               | `#9DB8AC`             | the scoreboard's games column (as the export draws it)                     |
 | `--court-ink`             | `#191923`               | `#191923`             | ink on court areas: Watch button text, length chip (`bg-court-ink/85`)     |
 | `--court-line`            | `#399E5A`               | `#399E5A`             | court drawings                                                             |
 | `--chapter`               | `#399E5A`               | `#399E5A`             | rally segments, length bars, progress                                      |
@@ -102,6 +103,8 @@ Custom tokens (add with `@theme inline` mappings so `bg-*` / `text-*` classes wo
 | `--success-text`          | `#7FD69B`               | `#03440C`             | "Ready", play-time numbers                                                 |
 | `--success-soft`          | `rgba(57,158,90,0.18)`  | `#C6F0D6`             | "Ready" badge background                                                   |
 | `--sheet`                 | `#20202B`               | `#FFFFFF`             | bottom sheet behind the rally list                                         |
+| `--team-near`             | `#399E5A`               | `#399E5A`             | scoring: the dot of a point won by the near team (side at the match start) |
+| `--team-far`              | `#DEFFF2`               | `#191923`             | scoring: the far team's dot (ink in light: mint would vanish on white)     |
 | `--overlay`               | `rgba(25,25,35,0.75)`   | `rgba(25,25,35,0.45)` | dimmed page behind dialogs and sheets (ink)                                |
 | `--letterbox`             | `#000000`               | `#000000`             | full-screen player background and its control gradients                    |
 | `--tool-primary`          | `#DEFFF2`               | `#DEFFF2`             | Edit's primary tool tile (Cut), with `--tool-primary-foreground` `#191923` |
@@ -428,10 +431,12 @@ sideways is wide but short, so it keeps the phone layout.
     inset ring, which only shows in light, on the mint page; it splits the selected
     clip at the playhead, off within 0.3 s of its edges: the tile stays mint and only
     its icon and label fade to 40%, never a grey tile), Delete, Slow-mo (per clip),
-    Text (a new text at the playhead, typed on the video), Format. With a text
-    selected the row is **Edit text, Cut** (primary; splits the text at the
-    playhead), **Delete, Done**; tapping a clip brings the clip tools back. At 20
-    texts Text is off and the hint says why. Others `bg-card`; active =
+    Text (a new text at the playhead, typed on the video), **Scoreboard** (scored
+    matches only; "Add scoreboard": over the whole reel, top-left, the smallest size;
+    off once the reel has one), Format. With a text selected the row is **Edit text,
+    Cut** (primary; splits it at the playhead), **Delete, Done**; with the scoreboard
+    **Cut, Delete, Done** (nothing to type). Tapping a clip brings the clip tools
+    back. At 20 overlays Text is off and the hint says why. Others `bg-card`; active =
     `bg-success-soft text-success-text` with a 1.5px `--chapter` ring. On the video:
     "Slow-mo" tag top-right while a slow clip plays. Every change (a drag, a drop,
     an add, a resize, a text edit) is one undo step.
@@ -451,6 +456,15 @@ sideways is wide but short, so it keeps the phone layout.
     guide (`bg-court-foreground/12`, dashed `border-court-foreground/45`, 9px label
     "TikTok / Reels buttons") marks the right-hand button column and the bottom
     caption area; only a hint, texts can go there.
+  - **Scoreboard overlay** (type `score`): the same box (select, move with snapping,
+    corner or pinch to resize, never typed into) holding the Scoreboard at the
+    overlay's size; its numbers are the score at the source time under the playhead
+    (what the video shows: reordered clips and replays show their own moment), like
+    the export. Where the export draws none (before the match) the editor shows a
+    dashed outline "No score here" instead (`border-court-foreground/60`,
+    `bg-court-ink/30`), so it can still be found. On the track its parts are bars
+    with a trophy and "Scoreboard"; cutting makes parts, which never overlap (their
+    edges stop at the next part).
   - **Export sheet** (header Export): a bottom sheet on phones (`bg-sheet shadow-sheet`,
     22px top radius, max 90dvh, scrolls), a right side panel on desktop. Title 15/800
     "Export highlight", 13px muted line. On the sheet, sections are `bg-background`
@@ -479,6 +493,81 @@ sideways is wide but short, so it keeps the phone layout.
   camera-view drawings on `bg-court` (court lines `--court-line`, labels
   `--court-foreground`, sight lines `--court-accent`), good/bad captions in
   `text-success-text` / `text-highlight-text`, then the tips as numbered cards.
+- **Scoring (doubles)**, designs `docs/design/Score{Upload,Confirm,Check,Scored,Card}.dc.html`:
+  - **Upload:** under the file, a card (`bg-secondary`, `bg-background` in dark; 16px
+    radius) with "Match type" (12/700 muted) and a segmented Singles | Doubles
+    (`bg-background`/`bg-card` track, the picked one `bg-foreground text-background`
+    800, 36px in 44px targets), then **Track the score** 15/800 with a 12px muted line
+    and a 52×32 switch (`bg-chapter` on, mint knob). Singles: off and faded, "Score
+    tracking for singles is coming soon." On: Near side (closest to the camera) / Far
+    side name fields, labelled "at the start" (teams keep the name after changing
+    ends; 44px), "Who served first? (optional)" Near side | Far side | Not
+    sure, and a 12px note that the match's start and end get confirmed after analysis.
+    Doubles with scoring on to start with.
+  - **Match facts** (doubles with scoring on; all optional, the decoder takes them as
+    constraints): after the names, "Do you switch ends between games?" Yes / No / Not
+    sure (default Not sure; "And at 11 in game 3" under it), then a collapsed **More
+    details (optional, improves accuracy)** row (13/700, chevron, 44px): Games in the
+    video 1 / 2 / 3 / Not sure, "Final scores, if you remember them" (a row per game:
+    "Game 1" and two 44px number fields with the team names as placeholders, near team
+    first; the last game also "Didn't finish"), and Who served first. A score a game
+    can't end on is said under them (`text-highlight-text`) and holds Upload / Looks
+    right. The same fields are in the confirm card (under its help, above a border-t)
+    and in the quick check's "Fix them" dialog ("Match details").
+  - **Cards above the rally list** (they scroll with it: on a phone a fixed card left
+    room for one row): `bg-card` with a 1.5px `--chapter` inset ring, 16px radius,
+    14/800 title, 12px muted help, 38px buttons (main one `bg-chapter
+    text-chapter-foreground`). Confirm: "The match starts at rally 6 and ends at rally
+    52. Right?" Looks right / Change; Change: "Tap Start on the first real rally and End
+    on the last." + Done, and each row gets **Start** / **End** (30px, 1px `--chapter`
+    border, `text-success-text`, 11/800) instead of its ⋮. Scored: "3 points to check"
+    - They're fine, or "2 questions left" + Answer them, or a muted spinner line while
+      serves are still being read.
+  - **"Add the score?"** (doubles without scoring; never singles): `bg-court` card,
+    15/800 `text-court-foreground`, 12px `text-court-muted`, a mint **Add score** button
+    (`bg-court-foreground text-court-ink`), an × "Not now" (remembered per video in
+    this browser). Add score → the confirm step.
+  - **The list:** pink dividers "MATCH STARTS" / "MATCH ENDS" (11/800 uppercase,
+    `text-highlight-text`, lines `bg-highlight/50`) and muted game ones that say who's
+    nearest the camera that game, "GAME 2 · KEN & JOE ON THE NEAR SIDE" (lines
+    `bg-border`; also "ENDS CHANGED AT 11 · …" where they switched in game 3); rows outside the match faded to 50% with a "Warm-up" / "After match"
+    tag. Each point: a **score chip** where the tags were (30px pill in a 44px target,
+    `bg-card` 1px border, 13/800 tabular "5-3" with an 8px dot: `bg-team-near` /
+    `bg-team-far`, who won it; its label names the team). Unsure (decoder, not the
+    user): 1.5px dashed `border-highlight`, `bg-highlight/8`, and "Check" in
+    `text-highlight-text`. Tap: the point goes to the other team and every score after
+    it follows. "No point" (muted) for a rally that doesn't count: tap counts it. A
+    point with no rally (missed by the detector): a slim muted line with a dashed chip.
+  - **Scoreboard** on the video's top-left corner (in place of the rally badge, also
+    in full screen), the same component as the editor's and drawn like the export's
+    (`worker/scoreboard_image.py`): in ems of its font size (12 px here),
+    `font-overlay`, `bg-court-ink/88`, radius 10/12 em, at least 15 em wide, a row per
+    team (columns 10 | name | 22 | 30 /12 em, gap 6, padding 5 8, a 1/12 em
+    `border-court-foreground/8` line between): 7/12 em pink dot for the server, name
+    (ellipsis), games (`text-court-subtle`), points 14/12 em (the leader's
+    `text-court-accent`). The export's rule: nothing before the match's first rally,
+    during a rally the score going into it, after its end the new one; after a game's
+    last point that game's final score (e.g. 21-17, the games count already updated)
+    until the next rally starts, then 0-0; after the match its final score, no dot.
+    No name: "Side A" / "Side B".
+    A **Scoreboard** pill next to the Highlights | Edit toggle switches it (on:
+    `bg-chapter`, off: outlined muted; remembered). The header's second line is the
+    live score: "Game 1 · Britney & Mai 2, Ken & Joe 1".
+  - **Quick check** (`/videos/$id/check`): × close, "Quick check before scoring"
+    15/800, "1 of 5 · about 50 seconds left", a 4px progress bar (`bg-track`,
+    `bg-chapter`); the video loops the moment (pink tag "Rally 12" / "Between rally 23
+    and 24" top-left, "Looping 0:06" pill top-right), a 10px match bar (`bg-track`)
+    with the moment in pink; then at the bottom the kind (12/800 uppercase muted), the
+    question 22/800, the reason 13px muted, two 68px answers (first `bg-foreground
+    text-background`, second `bg-card` 1.5px border; the given one with a 3px pink
+    ring), Back and "Not sure, skip" (13/700 muted). Done: a 56px `bg-chapter` check,
+    "Rallies checked", "You answered 3 of 5…", **See the score**.
+    Teams are named by their side at the start and change ends, so every side hint
+    names the game: the last point's answers are the team names over "Near side in
+    game 2" / "Far side in game 2". **Switched ends?** ("Did the players switch ends
+    after game 1?" / "…at 11 in game 3?", tag "Start of game 2" / "Game 3 at 11", the
+    start of that rally looping): **Yes, they switched** / **No, same ends**, each
+    saying who'd then be nearest the camera ("Ken & Joe on the near side in game 2").
 - **Upload, Mark court, Processing, login/signup/password pages:** not mocked — they use
   the same tokens, type and shared components (page title 26/800, 13px muted subtitle,
   cards, 44px main buttons, progress) so they match.

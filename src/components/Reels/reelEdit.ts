@@ -4,10 +4,14 @@ import {
   cleanPatch,
   cutOverlay,
   fitOverlaySpan,
+  hasScoreboard,
+  isScore,
+  keepWithin,
   MAX_OVERLAYS,
   OVERLAY_SIZE,
   type Overlay,
   type OverlayPatch,
+  timeLimits,
 } from "./overlays"
 import type { RallyFix } from "./rallyFixes"
 
@@ -278,10 +282,11 @@ const mapOverlay = (
   overlays: edit.overlays.map((o) => (o.id === id ? change(o) : o)),
 })
 
-/** Add an overlay (on top of the others), up to MAX_OVERLAYS. */
+/** Add an overlay (on top of the others), up to MAX_OVERLAYS; one scoreboard per reel. */
 export const addOverlay = (edit: Edit, overlay: Overlay): Edit =>
   edit.overlays.length >= MAX_OVERLAYS ||
-  edit.overlays.some((o) => o.id === overlay.id)
+  edit.overlays.some((o) => o.id === overlay.id) ||
+  (isScore(overlay) && hasScoreboard(edit.overlays))
     ? edit
     : { ...edit, overlays: [...edit.overlays, overlay] }
 
@@ -298,9 +303,12 @@ export function setOverlayTimes(edit: Edit, id: string, span: Span): Edit {
   if (!old) return edit
   const keep =
     span.start !== old.start && span.end === old.end ? "end" : "start"
+  const length = reelLength(edit)
+  // A scoreboard part stays between its neighbours (parts can't overlap)
+  const within = keepWithin(span, old, timeLimits(edit.overlays, id, length))
   return mapOverlay(edit, id, (o) => ({
     ...o,
-    ...fitOverlaySpan(span, reelLength(edit), keep),
+    ...fitOverlaySpan(within, length, keep),
   }))
 }
 

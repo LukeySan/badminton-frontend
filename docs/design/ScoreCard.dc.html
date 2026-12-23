@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Score · Add it later</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#101017}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.noscroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #191923; color: #DEFFF2; font-family: Manrope, system-ui, sans-serif; overflow: hidden">
+
+  <header style="display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 4px; height: 56px; box-sizing: border-box; flex-shrink: 0">
+    <button aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; color: #DEFFF2">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </button>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+      <span style="font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Saturday doubles</span>
+      <span style="font-size: 12px; color: #9DB8AC">{{sub}}</span>
+    </div>
+    <button style="height: 38px; padding: 0 14px; border: none; border-radius: 12px; background: #399E5A; color: #191923; font-size: 14px; font-weight: 800">Export</button>
+  </header>
+
+  <div style="position: relative; width: 390px; height: 219px; flex-shrink: 0; background: #03440C; overflow: hidden">
+    <svg width="390" height="219" viewBox="0 0 390 219" fill="none" stroke="#399E5A" stroke-width="2" aria-hidden="true">
+      <path d="M128 52 L262 52 L366 206 L24 206 Z"></path><path d="M100 110 L290 110"></path><path d="M195 52 L195 206"></path><path d="M86 120 L304 120" stroke="#DEFFF2" stroke-width="3"></path>
+    </svg>
+    <sc-if value="{{showBoard}}" hint-placeholder-val="{{ false }}">
+      <div role="img" aria-label="{{boardLabel}}" style="position: absolute; left: 10px; top: 10px; border-radius: 10px; overflow: hidden; background: rgba(25,25,35,0.88); font-size: 12px; font-weight: 800; min-width: 180px">
+        <sc-for list="{{board}}" as="b" hint-placeholder-count="2">
+          <div style="display: grid; grid-template-columns: 10px minmax(0, 1fr) 22px 30px; align-items: center; gap: 6px; padding: 5px 8px; border-top: 1px solid rgba(222,255,242,0.08)">
+            <span style="{{b.dot}}"></span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{b.name}}</span>
+            <span style="text-align: center; color: #9DB8AC; font-variant-numeric: tabular-nums">{{b.games}}</span>
+            <span style="{{b.ptsStyle}}">{{b.pts}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{showRallyTag}}" hint-placeholder-val="{{ true }}">
+      <div style="position: absolute; left: 10px; top: 10px; padding: 3px 9px; border-radius: 8px; background: #FF3366; color: #191923; font-size: 12px; font-weight: 800">Rally {{cur}}</div>
+    </sc-if>
+  </div>
+
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 8px; flex-shrink: 0">
+    <div role="tablist" style="display: flex; padding: 3px; border-radius: 12px; background: #23232F">
+      <span style="height: 30px; padding: 0 14px; border-radius: 9px; background: #DEFFF2; color: #191923; font-size: 13px; font-weight: 800; display: flex; align-items: center">Highlights</span>
+      <span style="height: 30px; padding: 0 14px; color: #9DB8AC; font-size: 13px; font-weight: 700; display: flex; align-items: center">Edit</span>
+    </div>
+    <sc-if value="{{showBoardToggle}}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{toggleBoard}}" style="{{boardToggleStyle}}">Scoreboard</button>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{showCard}}" hint-placeholder-val="{{ false }}">
+    <div style="margin: 0 16px 10px; padding: 12px 12px 12px 14px; border-radius: 16px; background: #03440C; display: flex; gap: 10px; align-items: flex-start; flex-shrink: 0">
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 15px; font-weight: 800">Add the score?</span>
+        <span style="font-size: 12px; color: #B9D1C6; line-height: 1.35">We can work out who won each point from the rallies. It takes a few seconds, and you can fix any point.</span>
+        <button onClick="{{startScoring}}" style="align-self: flex-start; margin-top: 6px; height: 36px; padding: 0 14px; border: none; border-radius: 10px; background: #DEFFF2; color: #191923; font-size: 13px; font-weight: 800">Add score</button>
+      </div>
+      <button aria-label="Not now" onClick="{{dismissCard}}" style="width: 32px; height: 32px; border: none; background: transparent; color: #B9D1C6; display: flex; align-items: center; justify-content: center">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showConfirm}}" hint-placeholder-val="{{ false }}">
+    <div style="margin: 0 16px 10px; padding: 12px 14px; border-radius: 16px; background: #23232F; box-shadow: inset 0 0 0 1.5px #399E5A; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
+      <span style="font-size: 14px; font-weight: 800; line-height: 1.35">{{confirmText}}</span>
+      <span style="font-size: 12px; color: #9DB8AC; line-height: 1.35">{{confirmHelp}}</span>
+      <div style="display: flex; gap: 8px">
+        <button onClick="{{confirmOk}}" style="height: 38px; padding: 0 16px; border: none; border-radius: 10px; background: #399E5A; color: #191923; font-size: 13px; font-weight: 800">{{okLabel}}</button>
+        <sc-if value="{{notPicking}}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{startPicking}}" style="height: 38px; padding: 0 14px; border: 1px solid #34343F; border-radius: 10px; background: transparent; color: #DEFFF2; font-size: 13px; font-weight: 700">Change</button>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <div class="noscroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 20px; display: flex; flex-direction: column; gap: 2px">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+      <sc-if value="{{r.isDivider}}" hint-placeholder-val="{{ false }}">
+        <div style="{{r.dividerStyle}}"><span style="{{r.dividerLine}}"></span><span>{{r.text}}</span><span style="{{r.dividerLine}}"></span></div>
+      </sc-if>
+      <sc-if value="{{r.isRow}}" hint-placeholder-val="{{ true }}">
+        <div style="{{r.style}}">
+          <span style="position: relative; width: 64px; height: 36px; border-radius: 8px; overflow: hidden; background: #03440C; flex-shrink: 0; display: block">
+            <svg width="64" height="36" viewBox="0 0 72 40" fill="none" stroke="#399E5A" stroke-width="1" aria-hidden="true"><path d="M24 9 L48 9 L68 37 L4 37 Z"></path><path d="M18 20 L54 20" stroke="#DEFFF2"></path></svg>
+          </span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 700">Rally {{r.n}}</span>
+            <span style="font-size: 12px; color: #9DB8AC; font-variant-numeric: tabular-nums">{{r.meta}}</span>
+          </span>
+          <sc-if value="{{r.warm}}" hint-placeholder-val="{{ false }}">
+            <span style="height: 22px; padding: 0 8px; border-radius: 999px; border: 1px solid #5E6E67; color: #9DB8AC; display: flex; align-items: center; font-size: 11px; font-weight: 700">{{r.warmText}}</span>
+          </sc-if>
+          <sc-if value="{{r.pickBtns}}" hint-placeholder-val="{{ false }}">
+            <span style="display: flex; gap: 4px">
+              <button onClick="{{r.setStart}}" style="height: 30px; padding: 0 8px; border: 1px solid #399E5A; border-radius: 8px; background: transparent; color: #7FD69B; font-size: 11px; font-weight: 800">Start</button>
+              <button onClick="{{r.setEnd}}" style="height: 30px; padding: 0 8px; border: 1px solid #399E5A; border-radius: 8px; background: transparent; color: #7FD69B; font-size: 11px; font-weight: 800">End</button>
+            </span>
+          </sc-if>
+          <sc-if value="{{r.scored}}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{r.flip}}" aria-label="{{r.flipLabel}}" style="{{r.chipStyle}}">
+              <span style="{{r.winDot}}"></span>
+              <span style="font-variant-numeric: tabular-nums">{{r.score}}</span>
+              <sc-if value="{{r.unsure}}" hint-placeholder-val="{{ false }}"><span style="color: #FF8FAB">Check</span></sc-if>
+            </button>
+          </sc-if>
+        </div>
+      </sc-if>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // A = near side (Britney & Mai), B = far side
+    var w = 'xxxxx' + 'AABABAABBAABAABABAAABBABABAAABBAAA' + 'BABBAABABBAAB' + 'xx';
+    this.state = { view: 'card', start: 6, end: 52, picking: false, flips: {}, board: true, cur: 33, cardGone: false,
+      winners: w.split(''), unsure: { 14: 1, 29: 1, 41: 1 } };
+  }
+  renderVals() {
+    var self = this, S = this.state;
+    var names = { A: 'Britney & Mai', B: 'Ken & Joe' };
+    var N = S.winners.length;
+    var lens = [4, 6, 3, 5, 7];
+    function len(n) { return 3 + ((n * 7) % 17); }
+    function fmt(s) { var m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+    var scoredView = S.view === 'scored';
+
+    // compute score sequence with badminton rules
+    var res = {}, a = 0, b = 0, ga = 0, gb = 0, game = 1, server = 'A';
+    for (var n = S.start; n <= S.end; n++) {
+      var wv = S.winners[n - 1]; if (wv !== 'A' && wv !== 'B') continue;
+      if (S.flips[n]) wv = wv === 'A' ? 'B' : 'A';
+      if (wv === 'A') a++; else b++;
+      server = wv;
+      var done = (a >= 21 || b >= 21) && Math.abs(a - b) >= 2 || a === 30 || b === 30;
+      res[n] = { w: wv, a: a, b: b, game: game, serverNext: server };
+      if (done) { if (a > b) ga++; else gb++; res[n].gameEnd = true; res[n].ga = ga; res[n].gb = gb; a = 0; b = 0; game++; }
+    }
+    var cur = res[S.cur] || res[S.end];
+    var curGa = 0, curGb = 0; for (var k in res) { if (+k <= S.cur && res[k].gameEnd) { if (res[k].a > res[k].b) curGa++; else curGb++; } }
+    var showBoard = scoredView && S.board;
+    var board = ['A', 'B'].map(function (s) {
+      var pts = cur ? (cur.gameEnd ? 0 : (s === 'A' ? cur.a : cur.b)) : 0;
+      var lead = cur && !cur.gameEnd && (s === 'A' ? cur.a > cur.b : cur.b > cur.a);
+      return { name: names[s], games: s === 'A' ? curGa : curGb, pts: pts,
+        dot: 'width:7px;height:7px;border-radius:999px;' + (cur && cur.serverNext === s ? 'background:#FF3366' : 'background:transparent'),
+        ptsStyle: 'text-align:right;font-variant-numeric:tabular-nums;font-size:14px;' + (lead ? 'color:#7FD69B' : 'color:#DEFFF2') };
+    });
+
+    var rows = [];
+    var lastGame = 0;
+    for (var i = 1; i <= N; i++) {
+      (function (i) {
+        var inMatch = i >= S.start && i <= S.end;
+        if (i === S.start && S.view !== 'card') rows.push(div('Match starts', true));
+        var r = res[i];
+        if (scoredView && r && r.game !== lastGame) { if (lastGame) {} lastGame = r.game; rows.push(div('Game ' + r.game, false)); }
+        var isCur = i === S.cur;
+        var unsure = !!S.unsure[i] && !S.flips['ok' + i];
+        rows.push({
+          isRow: true, isDivider: false, n: i,
+          meta: 'at ' + fmt(30 + i * 23) + ' · ' + fmt(len(i)),
+          warm: !inMatch && S.view !== 'card', warmText: i < S.start ? 'Warm-up' : 'After match',
+          pickBtns: S.picking,
+          setStart: function () { self.setState({ start: Math.min(i, S.end) }); },
+          setEnd: function () { self.setState({ end: Math.max(i, S.start) }); },
+          scored: scoredView && !!r, score: r ? (r.a + '-' + r.b) : '', unsure: scoredView && !!r && unsure,
+          flipLabel: r ? 'Point to ' + names[r.w] + ', ' + r.a + ' to ' + r.b + '. Tap to give it to the other side' : '',
+          flip: function () { var f = Object.assign({}, S.flips); f[i] = !f[i]; f['ok' + i] = true; self.setState({ flips: f, cur: i }); },
+          winDot: r ? 'width:8px;height:8px;border-radius:999px;background:' + (r.w === 'A' ? '#399E5A' : '#DEFFF2') : '',
+          chipStyle: 'height:30px;padding:0 10px;border-radius:999px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#DEFFF2;' + (unsure ? 'border:1.5px dashed #FF3366;background:rgba(255,51,102,0.08)' : 'border:1px solid #34343F;background:#23232F'),
+          style: 'display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:14px;' + (isCur ? 'background:#23232F;box-shadow:inset 0 0 0 2px #FF3366;' : '') + (!inMatch && S.view !== 'card' ? 'opacity:0.5;' : '')
+        });
+        if (i === S.end && S.view !== 'card') rows.push(div('Match ends', true));
+      })(i);
+    }
+    function div(t, pink) {
+      return { isDivider: true, isRow: false, text: t,
+        dividerStyle: 'display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:11px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:' + (pink ? '#FF8FAB' : '#9DB8AC'),
+        dividerLine: 'flex:1;height:1px;background:' + (pink ? 'rgba(255,51,102,0.5)' : '#34343F') };
+    }
+    var final = res[S.end];
+    var sub = scoredView && cur ? ('Game ' + (cur.gameEnd ? cur.game + 1 : cur.game) + ' · ' + names.A + ' ' + (cur.gameEnd ? 0 : cur.a) + ', ' + names.B + ' ' + (cur.gameEnd ? 0 : cur.b)) : '21:24 · ' + N + ' rallies';
+    var unsureLeft = Object.keys(S.unsure).filter(function (k) { return !S.flips['ok' + k]; }).length;
+    return {
+      sub: sub, cur: S.cur,
+      showBoard: showBoard, board: board, boardLabel: 'Scoreboard',
+      showRallyTag: !showBoard,
+      showBoardToggle: scoredView, toggleBoard: function () { self.setState({ board: !S.board }); },
+      boardToggleStyle: 'height:30px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:800;' + (S.board ? 'border:none;background:#399E5A;color:#191923' : 'border:1px solid #34343F;background:transparent;color:#9DB8AC'),
+      showCard: S.view === 'card' && !S.cardGone,
+      startScoring: function () { self.setState({ view: 'confirm' }); },
+      dismissCard: function () { self.setState({ cardGone: true }); },
+      showConfirm: S.view === 'confirm' || (scoredView && unsureLeft > 0),
+      confirmText: S.view === 'confirm'
+        ? (S.picking ? 'Tap Start on the first real rally and End on the last.' : 'The match starts at rally ' + S.start + ' and ends at rally ' + S.end + '. Right?')
+        : unsureLeft + ' points to check',
+      confirmHelp: S.view === 'confirm'
+        ? 'Rallies before the start (warm-up) and after the end don’t count toward the score.'
+        : 'We weren’t sure who won these. Tap a score to give the point to the other side; the rest updates.',
+      okLabel: S.view === 'confirm' ? (S.picking ? 'Done' : 'Looks right') : 'They’re fine',
+      confirmOk: function () {
+        if (S.view === 'confirm') { if (S.picking) self.setState({ picking: false }); else self.setState({ view: 'scored' }); }
+        else { var f = Object.assign({}, S.flips); Object.keys(S.unsure).forEach(function (k) { f['ok' + k] = true; }); self.setState({ flips: f }); }
+      },
+      notPicking: S.view === 'confirm' && !S.picking,
+      startPicking: function () { self.setState({ picking: true }); },
+      rows: rows
+    };
+  }
+}
+</script>
+</body>
+</html>
